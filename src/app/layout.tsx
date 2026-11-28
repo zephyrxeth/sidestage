@@ -36,8 +36,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="main" className="flex-1 w-full pt-20 pb-6">{children}</main>
 
         {/* footer — 4 kolom ala referensi */}
-        <footer className="border-t border-zinc-800 pt-12 pb-12 px-4">
-          <div className="max-w-[1200px] mx-auto grid gap-10 sm:grid-cols-[1fr_auto_auto]">
+        <footer className="border-t border-zinc-800 pt-12 pb-12">
+          <div className="px-4 max-w-[1440px] mx-auto grid gap-10 sm:grid-cols-[1fr_auto_auto]">
             <div data-reveal>
               <img src="/brand/wordmark-red.png" alt="SIDESTAGE" className="h-9 w-auto" />
               <p className="text-sm text-zinc-400 mt-4 max-w-[280px] leading-relaxed">Agenda live music komunitas — setiap listing punya sumber yang dicek manusia, bukan robot.</p>
@@ -61,7 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </ul>
             </nav>
           </div>
-          <div className="max-w-[1200px] mx-auto mt-10">
+          <div className="px-4 max-w-[1440px] mx-auto mt-10">
             <p className="text-xs text-zinc-500 max-w-2xl leading-relaxed">SIDESTAGE — gig, konser &amp; festival dengan sumber tercatat. Poster © masing-masing promotor; pembelian tiket tetap terjadi di situs resmi promotor.</p>
             <hr className="border-zinc-800 my-5" />
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">© 2026 SIDESTAGE. All rights reserved.</p>
