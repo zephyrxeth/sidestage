@@ -35,36 +35,43 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         <main id="main" className="flex-1 w-full pt-20 pb-6">{children}</main>
 
-        {/* footer — 4 kolom ala referensi */}
-        <footer className="border-t border-zinc-800 pt-12 pb-12">
-          <div className="px-4 max-w-[1440px] mx-auto grid gap-10 sm:grid-cols-[1fr_auto_auto]">
-            <div data-reveal>
-              <img src="/brand/wordmark-red.png" alt="SIDESTAGE" className="h-9 w-auto" />
-              <p className="text-sm text-zinc-400 mt-4 max-w-[280px] leading-relaxed">Agenda live music komunitas — setiap listing punya sumber yang dicek manusia, bukan robot.</p>
-            </div>
-            <nav data-reveal style={{ "--reveal-delay": "100ms" } as React.CSSProperties} aria-label="Jelajah" className="sm:text-right">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-4">Jelajah</p>
-              <ul className="space-y-3">
-                <li><Link href="/explore" className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 hover:text-red-300 transition-colors">Semua event</Link></li>
-                <li><Link href="/?type=gig" className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 hover:text-red-300 transition-colors">Gig</Link></li>
-                <li><Link href="/?type=concert" className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 hover:text-red-300 transition-colors">Konser</Link></li>
-                <li><Link href="/?type=festival" className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 hover:text-red-300 transition-colors">Festival</Link></li>
-              </ul>
-            </nav>
-            <nav data-reveal style={{ "--reveal-delay": "200ms" } as React.CSSProperties} aria-label="Komunitas" className="sm:text-right">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-4">Komunitas</p>
-              <ul className="space-y-3">
-                <li><Link href="/request" className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 hover:text-red-300 transition-colors">Request artis</Link></li>
-                <li><Link href="/submit" className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 hover:text-red-300 transition-colors">Submit event</Link></li>
-                <li><Link href="/struk" className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 hover:text-red-300 transition-colors">Make a List</Link></li>
-                <li><Link href="/login" className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 hover:text-red-300 transition-colors">Masuk / Login</Link></li>
-              </ul>
-            </nav>
+        {/* footer — spider lily full-bleed */}
+        <footer className="relative overflow-hidden border-t border-red-900/40">
+          <div className="absolute inset-0" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/footer-lily.jpg" alt="" className="h-full w-full object-cover" />
+            <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(23,18,19,0.92) 0%, rgba(23,18,19,0.55) 45%, rgba(23,18,19,0.88) 100%)" }} />
+            <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse 70% 60% at 85% 100%, rgba(161,26,23,0.25), transparent 70%)" }} />
           </div>
-          <div className="px-4 max-w-[1440px] mx-auto mt-10">
-            <p className="text-xs text-zinc-500 max-w-2xl leading-relaxed">SIDESTAGE — gig, konser &amp; festival dengan sumber tercatat. Poster © masing-masing promotor; pembelian tiket tetap terjadi di situs resmi promotor.</p>
-            <hr className="border-zinc-800 my-5" />
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">© 2026 SIDESTAGE. All rights reserved.</p>
+          <div className="relative z-10 max-w-[1200px] mx-auto px-4 pt-16 pb-10">
+            <div data-reveal className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6">
+              <div>
+                <img src="/brand/wordmark-red.png" alt="SIDESTAGE" className="h-12 w-auto drop-shadow-[0_4px_18px_rgba(161,26,23,0.45)]" />
+                <p className="text-sm text-zinc-400 mt-4 max-w-[300px] leading-relaxed">Agenda live music komunitas — setiap listing punya sumber yang dicek manusia, bukan robot.</p>
+              </div>
+              <p className="stroke-text text-[13vw] sm:text-7xl uppercase font-black leading-none tracking-tighter select-none" aria-hidden="true">live<br className="sm:hidden" /> music</p>
+            </div>
+
+            <nav data-reveal style={{ "--reveal-delay": "120ms" } as React.CSSProperties} aria-label="Footer" className="mt-12 flex flex-wrap gap-2.5">
+              {[
+                { href: "/explore", label: "Jelajah" },
+                { href: "/?type=gig", label: "Gig" },
+                { href: "/?type=concert", label: "Konser" },
+                { href: "/?type=festival", label: "Festival" },
+                { href: "/request", label: "Request artis" },
+                { href: "/submit", label: "Submit event" },
+                { href: "/struk", label: "Make a List" },
+                { href: "/login", label: "Masuk" },
+              ].map(l => (
+                <Link key={l.label} href={l.href} className="glass rounded-full px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-300 hover:text-red-300 hover:border-red-400/50 transition-colors">{l.label}</Link>
+              ))}
+            </nav>
+
+            <hr className="border-white/10 my-8" />
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-zinc-500">© 2026 SIDESTAGE. All rights reserved.</p>
+              <p className="text-[11px] text-zinc-500 max-w-xl leading-relaxed sm:text-right">Gig, konser &amp; festival dengan sumber tercatat. Poster © masing-masing promotor; pembelian tiket tetap di situs resmi mereka.</p>
+            </div>
           </div>
         </footer>
 
