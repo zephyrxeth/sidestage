@@ -37,12 +37,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         {/* footer — spider lily, layout ala nubo: info di atas, foto utuh di bawah */}
         <footer className="relative overflow-hidden">
-          <div className="absolute inset-x-0 bottom-0 h-[58%] sm:h-[64%]" aria-hidden="true">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/footer-lily-hd.jpg" alt="" className="h-full w-full object-cover object-bottom" />
-            <div className="absolute inset-x-0 top-0 h-24" style={{ background: "linear-gradient(to bottom, #171213, rgba(23,18,19,0))" }} />
-          </div>
-          <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-8 pt-28 pb-0 min-h-[100vh] sm:min-h-[110vh] flex flex-col">
+
+          <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-8 pt-28 pb-10">
             <div data-reveal className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-8">
               <div>
                 <img src="/brand/wordmark-red.png" alt="SIDESTAGE" className="h-10 w-auto drop-shadow-[0_4px_18px_rgba(161,26,23,0.45)]" />
@@ -85,6 +81,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </a>
               </div>
             </div>
+          </div>
+          <div aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/footer-lily-hd.jpg" alt="" className="block w-full h-[52vh] sm:h-[72vh] object-cover object-center" />
           </div>
         </footer>
 
