@@ -38,12 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* footer — spider lily, layout ala nubo: info di atas, foto utuh di bawah */}
         <footer className="relative overflow-hidden">
 
-          <div className="absolute inset-0" aria-hidden="true">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/footer-lily-hd.jpg" alt="" className="h-full w-full object-cover object-bottom max-sm:object-[82%_bottom]" />
-            <div className="sm:hidden absolute inset-0" style={{ background: "linear-gradient(to bottom, #171213 0%, rgba(23,18,19,0.75) 30%, rgba(23,18,19,0.15) 62%, rgba(23,18,19,0.6) 100%)" }} />
-          </div>
-          <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-8 pt-28 pb-10 min-h-[100vh] sm:min-h-[110vh] flex flex-col">
+          <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-8 pt-28 pb-2">
             <div data-reveal className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-8">
               <div>
                 <img src="/brand/wordmark-red.png" alt="SIDESTAGE" className="h-10 w-auto drop-shadow-[0_4px_18px_rgba(161,26,23,0.45)]" />
@@ -69,7 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </nav>
               </div>
             </div>
-            <div className="relative z-10 mt-auto pt-10 pb-6 flex flex-col gap-6">
+            <div className="pt-10 flex flex-col gap-6">
               <p className="text-[11px] text-zinc-400/80 max-w-2xl leading-relaxed">Poster © masing-masing promotor; pembelian tiket tetap di situs resmi mereka.</p>
               <div className="flex items-center gap-4" aria-label="Media sosial">
                 <a href="#" aria-label="Instagram" className="text-zinc-400 hover:text-red-300 transition-colors">
@@ -87,11 +82,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </div>
             </div>
           </div>
+          <div className="relative" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/footer-lily-hd.jpg" alt="" className="block w-full h-[62vh] sm:h-[70vh] object-cover object-center" />
+            <div className="absolute inset-x-0 top-0 h-28" style={{ background: "linear-gradient(to bottom, #171213, rgba(23,18,19,0))" }} />
+          </div>
         </footer>
 
         {/* mobile floating dock — hamburger menu */}
         <MobileDock />
-        <div className="sm:hidden h-20" />
       </body>
     </html>
   );
