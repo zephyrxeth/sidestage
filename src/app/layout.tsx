@@ -40,7 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
           <div className="absolute inset-0" aria-hidden="true">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/footer-lily-hd.jpg" alt="" className="h-full w-full object-cover object-bottom" />
+            <img src="/brand/footer-lily-hd.jpg" alt="" className="h-full w-full object-cover object-bottom max-sm:object-[82%_bottom]" />
           </div>
           <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-8 pt-28 pb-10 min-h-[100vh] sm:min-h-[110vh] flex flex-col">
             <div data-reveal className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-8">
