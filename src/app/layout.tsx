@@ -39,10 +39,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="relative overflow-hidden">
           <div className="absolute inset-0" aria-hidden="true">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/footer-lily.jpg" alt="" className="h-full w-full object-cover object-bottom" />
+            <img src="/brand/footer-lily-hd.jpg" alt="" className="h-full w-full object-cover object-bottom max-sm:object-[70%_bottom]" />
             <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(23,18,19,0.6) 0%, rgba(23,18,19,0.15) 40%, rgba(23,18,19,0) 100%)" }} />
           </div>
-          <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-8 pt-14 pb-8 min-h-[92vh] sm:min-h-[100vh] flex flex-col">
+          <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-8 pt-14 pb-10 min-h-[100vh] sm:min-h-[110vh] flex flex-col">
             <div data-reveal className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-8">
               <div>
                 <img src="/brand/wordmark-red.png" alt="SIDESTAGE" className="h-10 w-auto drop-shadow-[0_4px_18px_rgba(161,26,23,0.45)]" />
