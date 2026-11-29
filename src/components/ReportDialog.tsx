@@ -2,8 +2,8 @@
 import { useState } from "react";
 
 const REASONS = [
-  ["wrong_date", "Tanggal/salah info"], ["cancelled", "Event batal"], ["duplicate", "Duplikat listing"],
-  ["suspicious_link", "Link mencurigakan"], ["other", "Lainnya"],
+  ["wrong_date", "Tanggal/informasi salah"], ["cancelled", "Acara dibatalkan"], ["duplicate", "Cantuman duplikat"],
+  ["suspicious_link", "Tautan mencurigakan"], ["other", "Lainnya"],
 ];
 
 export default function ReportDialog({ eventId }: { eventId: number }) {
@@ -19,11 +19,11 @@ export default function ReportDialog({ eventId }: { eventId: number }) {
     if (r.ok) setDone(true); else setError((await r.json().catch(() => ({}))).error || "Gagal mengirim laporan");
   }
 
-  if (!open) return <button className="text-sm text-muted underline" onClick={() => setOpen(true)}>Laporkan masalah pada listing ini</button>;
+  if (!open) return <button className="text-sm text-muted underline" onClick={() => setOpen(true)}>Laporkan masalah pada cantuman ini</button>;
   return (
     <div className="rounded-xl border border-line bg-zinc-900 p-4">
-      <h2 className="text-sm font-bold mb-2">Laporkan listing</h2>
-      {done ? <p className="text-sm text-emerald-700">Laporan diterima. Moderator akan mengeceknya. Terima kasih!</p> : (
+      <h2 className="text-sm font-bold mb-2">Laporkan cantuman</h2>
+      {done ? <p className="text-sm text-emerald-700">Laporan diterima. Moderator akan memeriksanya. Terima kasih!</p> : (
         <form onSubmit={submit} className="space-y-2">
           <select className="input" value={reason} onChange={e => setReason(e.target.value)}>
             {REASONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
