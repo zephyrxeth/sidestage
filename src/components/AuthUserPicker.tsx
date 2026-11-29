@@ -14,7 +14,7 @@ export default function AuthUserPicker({ cities, prefillArtist }: { cities: { id
     try {
       const r = await fetch("/api/requests", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ artist_name: artist, city_id: cityId }) });
       const d = await r.json();
-      if (r.status === 401) setMsg({ ok: false, text: "Login dulu buat request (atau daftar — gratis)." });
+      if (r.status === 401) setMsg({ ok: false, text: "Masuk terlebih dahulu untuk meminta artis (atau daftar — gratis)." });
       else if (r.ok) { setMsg({ ok: true, text: `Request tercatat! Total sekarang: ${d.total_requests}.` }); router.refresh(); }
       else setMsg({ ok: false, text: d.error || "Gagal" });
     } finally { setBusy(false); }
