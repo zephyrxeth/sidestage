@@ -16,11 +16,11 @@ type Params = Promise<{ slug: string }>;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
   const e = getEventBySlug(slug);
-  if (!e) return { title: "Event not found" };
+  if (!e) return { title: "Acara tidak ditemukan" };
   return {
     title: e.title,
     description: `${e.type} di ${e.city} — ${fmtWibDate(e.starts_at)}.`,
-    openGraph: { title: e.title, description: `${e.city} · ${e.venue_name || e.venue_text || "Venue TBA"}` },
+    openGraph: { title: e.title, description: `${e.city} · ${e.venue_name || e.venue_text || "Tempat belum diumumkan"}` },
   };
 }
 
@@ -41,10 +41,10 @@ export default async function EventPage({ params }: { params: Params }) {
 
   return (
     <article className="space-y-5 max-w-[1440px] mx-auto px-4">
-      {cancelled && <div className="rounded-lg bg-zinc-200 text-zinc-700 px-4 py-3 text-sm font-semibold">Event ini dibatalkan. Cek sumber resmi untuk info refund.</div>}
-      {e.status === "pending_review" && <div className="rounded-lg bg-zinc-800 border border-zinc-600 px-4 py-3 text-sm text-zinc-200">Listing ini masih <b>pending review</b> moderator dan belum diverifikasi.</div>}
-      {e.status === "rejected" && <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">Listing ini ditolak moderator.</div>}
-      {e.title.startsWith("[DEMO]") && <div className="rounded-lg border border-dashed border-red-500/40 bg-zinc-900 px-4 py-3 text-sm text-muted"><b>DEMO data.</b> Ini data seed demo, bukan event sungguhan.</div>}
+      {cancelled && <div className="rounded-lg bg-zinc-200 text-zinc-700 px-4 py-3 text-sm font-semibold">Acara ini dibatalkan. Periksa sumber resmi untuk informasi pengembalian dana.</div>}
+      {e.status === "pending_review" && <div className="rounded-lg bg-zinc-800 border border-zinc-600 px-4 py-3 text-sm text-zinc-200">Cantuman ini masih dalam <b>tinjauan moderator</b> dan belum diverifikasi.</div>}
+      {e.status === "rejected" && <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">Cantuman ini ditolak oleh moderator.</div>}
+      {e.title.startsWith("[DEMO]") && <div className="rounded-lg border border-dashed border-red-500/40 bg-zinc-900 px-4 py-3 text-sm text-muted"><b>Data demo.</b> Ini adalah data contoh, bukan acara sungguhan.</div>}
 
       {/* poster hero: blurred backdrop + floating poster */}
       <header className="relative overflow-hidden rounded-2xl border border-white/10 -mx-4">
@@ -68,12 +68,12 @@ export default async function EventPage({ params }: { params: Params }) {
                 {e.status.replace("_", " ")}
               </span>
               <span className={e.verification_status === "unverified" ? "badge-unverified" : "badge-verified"}>
-                {e.verification_status === "official" ? "Official source" : e.verification_status === "source_checked" ? "Source checked" : "Source unverified"}
+                {e.verification_status === "official" ? "Sumber resmi" : e.verification_status === "source_checked" ? "Sumber diperiksa" : "Sumber belum diperiksa"}
               </span>
             </div>
             <p className="mt-3 text-sm text-zinc-300">
               {fmtWibDate(e.starts_at)} · {fmtWibTime(e.starts_at)} WIB<br />
-              {e.venue_name || e.venue_text || "Venue TBA"}
+              {e.venue_name || e.venue_text || "Tempat belum diumumkan"}
             </p>
           </div>
         </div>
@@ -82,13 +82,13 @@ export default async function EventPage({ params }: { params: Params }) {
       <section className="rounded-xl border border-line bg-zinc-900 p-4 space-y-3">
         <div className="grid grid-cols-2 gap-3 text-sm">
           <div><p className="text-muted text-xs">Waktu</p><p className="font-semibold">{fmtWibDate(e.starts_at)}<br />{fmtWibTime(e.starts_at)} WIB</p></div>
-          <div><p className="text-muted text-xs">Lokasi</p><p className="font-semibold">{e.venue_name || e.venue_text || "Venue TBA"}<br />{e.city}</p></div>
+          <div><p className="text-muted text-xs">Lokasi</p><p className="font-semibold">{e.venue_name || e.venue_text || "Tempat belum diumumkan"}<br />{e.city}</p></div>
           <div><p className="text-muted text-xs">Harga</p><p className="font-semibold">{e.price_info || "TBA"}</p></div>
           <div><p className="text-muted text-xs">Minat</p><p className="font-semibold">{interested} orang tertarik</p></div>
         </div>
         {artists.length > 0 && (
           <div>
-            <p className="text-muted text-xs mb-1">Lineup</p>
+            <p className="text-muted text-xs mb-1">Susunan penampil</p>
             <p className="text-sm font-semibold">{artists.map((a, i) => <span key={a.slug}>{i > 0 && ", "}<Link className="hover:text-accent" href={`/request?artist=${a.slug}`}>{a.name}</Link></span>)}</p>
           </div>
         )}
@@ -97,13 +97,13 @@ export default async function EventPage({ params }: { params: Params }) {
           {e.ticket_url ? (
             <a className="btn w-full text-center sm:w-auto" href={e.ticket_url} target="_blank" rel="noopener noreferrer">Tiket resmi ↗</a>
           ) : sources.length > 0 ? (
-            <a className="btn w-full text-center sm:w-auto" href={sources[0].source_url} target="_blank" rel="noopener noreferrer">Info & tiket via sumber ↗</a>
+            <a className="btn w-full text-center sm:w-auto" href={sources[0].source_url} target="_blank" rel="noopener noreferrer">Informasi dan tiket melalui sumber ↗</a>
           ) : (
             <span className="btn-ghost text-muted cursor-default">Link tiket resmi belum tersedia</span>
           )}
           <InterestButton eventId={e.id} initialCount={interested} disabled={cancelled} />
         </div>
-        <p className="text-[11px] text-muted">SIDESTAGE bukan platform tiket — pembelian terjadi di situs resmi event.</p>
+        <p className="text-[11px] text-muted">SIDESTAGE bukan platform tiket — pembelian dilakukan di situs resmi acara.</p>
       </section>
 
       <section className="rounded-xl border border-line bg-zinc-900 p-4">
@@ -112,12 +112,12 @@ export default async function EventPage({ params }: { params: Params }) {
           {sources.map((s, i) => (
             <li key={i} className="flex justify-between gap-2">
               <a className="text-accent underline break-all" href={s.source_url} target="_blank" rel="noopener noreferrer">{s.source_url}</a>
-              <span className="text-xs text-muted shrink-0">{s.source_type} · cek {s.checked_at.slice(0, 10)}</span>
+              <span className="text-xs text-muted shrink-0">{s.source_type} · diperiksa {s.checked_at.slice(0, 10)}</span>
             </li>
           ))}
           {sources.length === 0 && <li className="text-muted">Tidak ada sumber tercatat.</li>}
         </ul>
-        <p className="text-[11px] text-muted mt-2">Dikontribusikan oleh {e.display_name || "anonim"} ({e.submitted_by_role}).</p>
+        <p className="text-[11px] text-muted mt-2">Dikirim oleh {e.display_name || "anonim"} ({e.submitted_by_role}).</p>
       </section>
 
       {/* related events */}
