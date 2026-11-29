@@ -85,7 +85,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         {/* mobile floating dock — hamburger menu */}
         <MobileDock />
-        <div className="sm:hidden h-20" />
       </body>
     </html>
   );
