@@ -3,7 +3,7 @@ import { db } from "@/db";
 import SubmitForm from "@/components/SubmitForm";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Submit event" };
+export const metadata = { title: "Kirim acara" };
 
 export default function SubmitPage() {
   const cityRows = cities();
@@ -12,8 +12,8 @@ export default function SubmitPage() {
   return (
     <div className="space-y-5 max-w-[1440px] mx-auto px-4">
       <section>
-        <h1 className="text-2xl font-black tracking-tight">Submit event</h1>
-        <p className="text-sm text-muted mt-1">Bantu komunitas nemu event baru. Wajib sertakan sumber. Listing masuk <b>Pending Review</b> dulu — gak otomatis verified.</p>
+        <h1 className="text-2xl font-black tracking-tight">Kirim acara</h1>
+        <p className="text-sm text-muted mt-1">Bantu komunitas menemukan acara baru. Sumber wajib disertakan. Cantuman masuk <b>Pending Review</b> terlebih dahulu — tidak otomatis terverifikasi.</p>
       </section>
       <SubmitForm cities={enriched as any} />
     </div>
