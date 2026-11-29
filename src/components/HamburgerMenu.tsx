@@ -5,8 +5,8 @@ import ThemeToggle from "./ThemeToggle";
 
 export const MENU_ITEMS = [
   { href: "/explore", label: "Jelajah", icon: "◎" },
-  { href: "/request", label: "Request", icon: "☆" },
-  { href: "/submit", label: "Submit", icon: "✚" },
+  { href: "/request", label: "Minta artis", icon: "☆" },
+  { href: "/submit", label: "Kirim acara", icon: "✚" },
   { href: "/account", label: "Akun", icon: "◉" },
   { href: "/struk", label: "Make a List", icon: "▤" },
 ];

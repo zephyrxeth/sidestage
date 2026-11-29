@@ -19,7 +19,7 @@ export default function AccountPage() {
       const r = await fetch("/api/auth/logout", { method: "POST" });
       if (!r.ok) throw new Error();
       window.location.href = "/";
-    } catch { setErr("Gagal logout, coba lagi."); setBusy(false); }
+    } catch { setErr("Gagal keluar, silakan coba lagi."); setBusy(false); }
   }
 
   return (
@@ -32,9 +32,9 @@ export default function AccountPage() {
 
       {me === null && (
         <div className="glass rounded-2xl p-6 space-y-4">
-          <p className="text-sm text-zinc-300">Lu belum login.</p>
+          <p className="text-sm text-zinc-300">Anda belum masuk.</p>
           <div className="flex gap-3">
-            <Link href="/login" className="btn">Login</Link>
+            <Link href="/login" className="btn">Masuk</Link>
             <Link href="/register" className="btn-ghost">Daftar</Link>
           </div>
         </div>
@@ -51,7 +51,7 @@ export default function AccountPage() {
             <div className="text-zinc-300 mt-1 break-words">{me.email}</div>
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-wider text-zinc-500">Role</div>
+            <div className="text-[11px] uppercase tracking-wider text-zinc-500">Peran</div>
             <div className="mt-1">
               <span className="inline-block rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-zinc-200">
                 {me.role === "admin" ? "Admin" : me.role === "scout" ? "Scout" : "Member"}
@@ -63,7 +63,7 @@ export default function AccountPage() {
           </div>
           {err && <p className="text-sm text-red-400" role="alert">{err}</p>}
           <button onClick={logout} disabled={busy} className="btn-ghost w-full">
-            {busy ? "Keluar…" : "Log out"}
+            {busy ? "Keluar…" : "Keluar"}
           </button>
         </div>
       )}

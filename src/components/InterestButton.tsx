@@ -24,7 +24,7 @@ export default function InterestButton({ eventId, initialCount, disabled }: { ev
         {state === "done" ? "✓ Tertarik" : "Saya tertarik"}
       </button>
       <span className="text-sm text-muted">{count}</span>
-      {state === "needlogin" && <a href="/login?next=interest" className="text-sm text-accent underline">login dulu</a>}
+      {state === "needlogin" && <a href="/login?next=interest" className="text-sm text-accent underline">masuk terlebih dahulu</a>}
     </span>
   );
 }

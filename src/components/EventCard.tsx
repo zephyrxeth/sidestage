@@ -7,8 +7,8 @@ const STATUS_BADGE: Record<string, string> = {
   cancelled: "badge-cancelled", rejected: "badge-rejected", updated: "badge-updated",
 };
 const STATUS_LABEL: Record<string, string> = {
-  verified: "Verified", pending_review: "Pending", cancelled: "Cancelled",
-  rejected: "Rejected", updated: "Updated",
+  verified: "Terverifikasi", pending_review: "Menunggu", cancelled: "Dibatalkan",
+  rejected: "Ditolak", updated: "Diperbarui",
 };
 const TYPE_ICON: Record<string, string> = { gig: "♪", concert: "◉", festival: "✷" };
 
