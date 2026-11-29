@@ -36,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="main" className="flex-1 w-full pt-20 pb-6">{children}</main>
 
         {/* footer — 4 kolom ala referensi */}
-        <footer className="footer-bg relative overflow-hidden pt-16 pb-16">
+        <footer className="footer-bg relative overflow-hidden pt-20 pb-24 sm:pb-36">
           <div className="px-4 max-w-[1440px] mx-auto grid gap-12 sm:gap-20 sm:grid-cols-[1fr_auto_auto]">
             <div data-reveal>
               <img src="/brand/wordmark-red.png" alt="SIDESTAGE" className="h-9 w-auto" />
