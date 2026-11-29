@@ -6,8 +6,8 @@ import MotionShell from "@/components/MotionShell";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "SIDESTAGE — live music di kotamu", template: "%s · SIDESTAGE" },
-  description: "Community-powered concert discovery for Indonesia. Find gigs, concerts and festivals by city, date and genre.",
+  title: { default: "SIDESTAGE — musik live di kota Anda", template: "%s · SIDESTAGE" },
+  description: "Penemuan konser berbasis komunitas untuk Indonesia. Temukan gig, konser, dan festival berdasarkan kota, tanggal, dan genre.",
 };
 
 export const viewport = { viewportFit: "cover" as const };
@@ -35,12 +35,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         <main id="main" className="flex-1 w-full pt-20 pb-6">{children}</main>
 
-        {/* footer — 4 kolom ala referensi */}
-        <footer className="footer-bg relative overflow-hidden pt-20 pb-24 sm:pb-36">
-          <div className="px-4 max-w-[1440px] mx-auto grid gap-12 sm:gap-20 sm:grid-cols-[1fr_auto_auto]">
+        {/* footer — clean di atas foto spider lily: brand kiri, kolom kanan,
+            garis penanda di tepi atas, © kiri bawah + ikon sosial kanan bawah */}
+        <footer className="footer-bg relative overflow-hidden border-t border-white/10">
+          <div className="w-full px-4 sm:px-6 pt-14 grid gap-12 sm:grid-cols-[1fr_auto_auto]">
             <div data-reveal>
               <img src="/brand/wordmark-red.png" alt="SIDESTAGE" className="h-9 w-auto" />
-              <p className="text-sm text-zinc-400 mt-4 max-w-[280px] leading-relaxed">Agenda live music komunitas — setiap listing punya sumber yang dicek manusia, bukan robot.</p>
             </div>
             <nav data-reveal style={{ "--reveal-delay": "100ms" } as React.CSSProperties} aria-label="Jelajah" className="sm:text-right">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-4">Jelajah</p>
@@ -61,10 +61,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </ul>
             </nav>
           </div>
-          <div className="px-4 max-w-[1440px] mx-auto mt-16">
-            <p className="text-xs text-zinc-500 max-w-2xl leading-relaxed">SIDESTAGE — gig, konser &amp; festival dengan sumber tercatat. Poster © masing-masing promotor; pembelian tiket tetap terjadi di situs resmi promotor.</p>
-            <hr className="border-white/15 my-5" />
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">© 2026 SIDESTAGE. All rights reserved.</p>
+          <div className="w-full px-4 sm:px-6 mt-16 pb-10 flex flex-wrap items-center justify-between gap-5">
+            <p className="text-xs text-zinc-500">© 2026 SIDESTAGE. All rights reserved.</p>
+            <div className="flex items-center gap-5 text-zinc-400">
+              <a href="#" aria-label="Instagram SIDESTAGE" className="hover:text-red-300 transition-colors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></a>
+              <a href="#" aria-label="TikTok SIDESTAGE" className="hover:text-red-300 transition-colors"><svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg></a>
+              <a href="#" aria-label="X SIDESTAGE" className="hover:text-red-300 transition-colors"><svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+              <a href="#" aria-label="Threads SIDESTAGE" className="hover:text-red-300 transition-colors"><svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true"><text x="12" y="17.5" textAnchor="middle" fontSize="15" fontWeight="700" fill="currentColor">@</text></svg></a>
+            </div>
           </div>
         </footer>
 
