@@ -109,7 +109,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
 
         {/* diagonal glass ticker — promoter logos */}
         <div className="relative z-10 rotate-[-1.2deg] scale-105 rounded-xl py-3 glass-strong shadow-[0_8px_32px_rgba(239,68,68,0.25)] border border-red-500/40">
-          <Marquee duration="60s">
+          <Marquee duration="110s">
             {[0, 1].map(rep => (
               <span key={rep} className="flex items-center gap-10 whitespace-nowrap pr-10" aria-hidden={rep === 1}>
                 {PROMOTERS.map((p, i) => (
@@ -135,7 +135,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
 
       {/* ── lineup marquee ── */}
       <div className="border-b border-zinc-800 bg-[#050505] py-4" id="lineup">
-        <Marquee duration="80s">
+        <Marquee duration="200s">
           {["★", ...events.map(e => (e.artists || e.title).toUpperCase()), ...CURATED_TICKER].flatMap((label, i) => (
             <span key={i} className="text-base sm:text-lg font-extrabold whitespace-nowrap">
               <span className={label === "★" ? "text-red-500" : "text-zinc-600 hover:text-red-300 transition-colors"}>{label}</span>
