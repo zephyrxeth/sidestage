@@ -2,9 +2,11 @@
 
 /**
  * Header logo — sengaja BUKAN next/link: klik logo harus selalu memuat
- * beranda. Navigasi paksa via location.assign kebal terhadap handler
- * klik lain (Lenis anchors / router) yang sebelumnya kadang menelan
- * klik pertama. Fallback href="/" tetap jalan tanpa JS.
+ * beranda. Navigasi paksa via location API kebal terhadap handler klik
+ * lain (Lenis anchors / router) yang sebelumnya kadang menelan klik
+ * pertama. Dari beranda sendiri pakai replace() supaya tidak menambah
+ * entri riwayat ganda — tombol Back browser tetap berperilaku normal.
+ * Fallback href="/" tetap jalan tanpa JS.
  */
 export default function LogoLink() {
   return (
@@ -14,7 +16,11 @@ export default function LogoLink() {
       className="flex items-center"
       onClick={(e) => {
         e.preventDefault();
-        window.location.assign("/");
+        if (window.location.pathname === "/") {
+          window.location.replace("/");
+        } else {
+          window.location.assign("/");
+        }
       }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
