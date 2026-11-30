@@ -109,11 +109,11 @@
 .struk-page .actions { display:grid;grid-template-columns:1fr 58px;gap:10px;margin-top:16px }
 .struk-page .btn-reset-icon { width:58px;padding:0;display:flex;align-items:center;justify-content:center; }
 .struk-page .btn-reset-icon svg { display:block }
-.struk-page .btn-download { background:var(--accent);color:#fff;border:1px solid var(--accent);
+.struk-page .btn-download { background:#C2071C;color:#fff;border:1px solid #C2071C;
     font-weight:800;font-size:16px;letter-spacing:.03em;
     padding:13px 10px;cursor:pointer;min-height:58px;border-radius:14px;
     transition:background-color .15s ease, border-color .15s ease; }
-.struk-page .btn-download:hover { background:var(--accent-hover);border-color:var(--accent-hover) }
+.struk-page .btn-download:hover { background:#E0071F;border-color:#E0071F }
 .struk-page .btn-reset { background:#1C1C1F;color:#E4E4E7;border:1px solid #2B2B30;
     font-weight:600;font-size:14px;letter-spacing:.02em;
     padding:13px 10px;cursor:pointer;min-height:58px;border-radius:14px;
