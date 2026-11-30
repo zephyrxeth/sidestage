@@ -3,6 +3,7 @@ import Link from "next/link";
 import MobileDock from "@/components/MobileDock";
 import HamburgerMenu from "@/components/HamburgerMenu";
 import MotionShell from "@/components/MotionShell";
+import LogoLink from "@/components/LogoLink";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -25,9 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="fixed top-3 inset-x-0 z-50 px-4">
           <div className="mx-auto flex items-center justify-center max-w-[560px] h-12 rounded-[22px] glass-strong border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.5)] px-3">
 
-            <Link href="/" className="flex items-center" aria-label="SIDESTAGE — beranda">
-              <img src="/brand/wordmark-red.png" alt="SIDESTAGE" className="h-7 w-auto" />
-            </Link>
+            <LogoLink />
             <div className="hidden sm:block absolute right-4">
               <HamburgerMenu direction="down" align="right" size="sm" />
             </div>
