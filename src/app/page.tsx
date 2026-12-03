@@ -64,7 +64,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
   return (
     <div>
       {/* ── HERO ── */}
-      <section className="hero-dark relative overflow-hidden" data-hero>
+      <section className="hero-dark hero-grain hero-light-glow relative overflow-hidden" data-hero>
         <div className="min-h-[70vh] flex flex-col justify-center relative">
           <div className="absolute inset-0 z-0" data-hero-bg>
             {/* eslint-disable-next-line @next/next/no-img-element */}
