@@ -5,6 +5,7 @@ import FilterForm from "@/components/FilterForm";
 import EventCard from "@/components/EventCard";
 import Marquee from "@/components/Marquee";
 import StageBeams from "@/components/StageBeams";
+import { CardSwap } from "@/components/CardSwap";
 
 export const dynamic = "force-dynamic";
 
@@ -224,6 +225,27 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
             <Link href="/request" className="btn inline-block mt-8">Ajukan artis →</Link>
           </>
         )}
+      </div>
+
+      {/* ── tumpukan kartu: komponen Card swap (Bencho, MIT) ── */}
+      <div className="px-4 py-10 max-w-[1440px] mx-auto">
+        <div className="grid md:grid-cols-2 gap-8 items-center">
+          <div data-reveal>
+            <p className="text-[11px] uppercase tracking-[0.4em] text-red-400/80 font-bold">● Sudut bermain</p>
+            <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight mt-3">
+              Tumpukan <span className="stroke-text">kartu</span>
+            </h2>
+            <p className="text-sm text-muted mt-3 leading-relaxed max-w-md">
+              Tekan atau seret kartu terdepan untuk memindahkannya ke belakang tumpukan.
+              Tumpukan berganti sendiri setiap beberapa detik, dan berhenti selama Anda menyentuhnya.
+            </p>
+          </div>
+          <div data-reveal style={{ "--reveal-delay": "120ms" } as React.CSSProperties} className="flex justify-center">
+            <div className="scale-90 sm:scale-100">
+              <CardSwap auto every={6} />
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* ── promoter directory ── */}
