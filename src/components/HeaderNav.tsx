@@ -7,7 +7,7 @@ import { MENU_ITEMS } from "./HamburgerMenu";
 export default function HeaderNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Menu utama" className="header-nav hidden md:flex items-center gap-5 xl:gap-8">
+    <nav aria-label="Menu utama" className="header-nav hidden md:flex items-center gap-1 xl:gap-2">
       {MENU_ITEMS.map(({ href, label }) => {
         const active = pathname === href;
         return (
@@ -15,7 +15,7 @@ export default function HeaderNav() {
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`rounded-full px-3 py-1.5 text-sm font-semibold whitespace-nowrap transition-colors ${
+            className={`rounded-full px-3 py-1.5 text-sm font-semibold uppercase tracking-[0.08em] whitespace-nowrap transition-colors ${
               active ? "bg-white/10 text-white" : "text-zinc-300 hover:text-white"
             }`}
           >
