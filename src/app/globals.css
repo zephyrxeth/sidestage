@@ -143,6 +143,9 @@ html.light .glass { background: rgba(255,255,255,0.62); border: 1px solid rgba(2
 html.light .glass-strong { background: rgba(255,255,255,0.78); border: 1px solid rgba(22,22,22,0.16); }
 html.light .card { background: rgba(255,255,255,0.62); border: 1px solid rgba(22,22,22,0.14); box-shadow: 0 8px 32px rgba(22,22,22,0.10); }
 html.light .card:hover { background: rgba(255,255,255,0.82); box-shadow: 0 8px 40px rgba(194,7,28,0.14); }
+/* header nav (HeaderNav.tsx): ink hover/active + dark translucent active pill */
+html.light .header-nav a:hover, html.light .header-nav a[aria-current="page"] { color: #1C1C1A !important; }
+html.light .header-nav a[aria-current="page"] { background-color: rgba(22,22,22,0.08); }
 
 
 /* form */
