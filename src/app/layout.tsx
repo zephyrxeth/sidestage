@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import MobileDock from "@/components/MobileDock";
-import HamburgerMenu from "@/components/HamburgerMenu";
 import MotionShell from "@/components/MotionShell";
 import LogoLink from "@/components/LogoLink";
+import HeaderNav from "@/components/HeaderNav";
+import ThemeToggle from "@/components/ThemeToggle";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -22,16 +23,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="bg-paper text-ink antialiased min-h-screen flex flex-col">
         <MotionShell />
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-2 focus:left-2 focus:rounded-xl focus:bg-red-500 focus:px-4 focus:py-2 focus:text-sm focus:font-bold">Langsung ke konten</a>
-        {/* floating glass header pill — logo centered. Scroll-aware via html.is-scrolled
-            (set by MotionShell): wide + transparent at the top (see globals.css), the
-            narrow glass pill once scrolled past 24px. */}
+        {/* floating glass header pill — logo left, nav centre, theme toggle right. Scroll-aware
+            via html.is-scrolled (set by MotionShell): wide + transparent at the top (see
+            globals.css), the narrower glass pill once scrolled past 24px. */}
         <header className="fixed top-3 inset-x-0 z-50 px-4">
-          <div className="header-pill mx-auto flex items-center justify-center max-w-[880px] [.is-scrolled_&]:max-w-[560px] h-12 rounded-[22px] glass-strong border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.5)] px-3 transition-[max-width,background-color,border-color,box-shadow] duration-500 ease-out motion-reduce:transition-none">
-
+          <div className="header-pill mx-auto flex items-center justify-between max-w-[1120px] [.is-scrolled_&]:max-w-[880px] h-12 rounded-[22px] glass-strong border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.5)] px-3 transition-[max-width,background-color,border-color,box-shadow] duration-500 ease-out motion-reduce:transition-none">
             <LogoLink />
-            <div className="hidden sm:block absolute right-4">
-              <HamburgerMenu direction="down" align="right" size="sm" />
-            </div>
+            <HeaderNav />
+            <ThemeToggle />
           </div>
         </header>
         <main id="main" className="flex-1 w-full pt-20 pb-6">{children}</main>
