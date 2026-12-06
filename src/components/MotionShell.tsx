@@ -24,7 +24,11 @@ export default function MotionShell() {
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       document.querySelectorAll("[data-reveal]").forEach((el) => el.classList.add("is-visible"));
-      return;
+      // no rAF loop here, so keep the header's is-scrolled state with a passive listener
+      const syncScrolled = () => root.classList.toggle("is-scrolled", (window.scrollY || 0) > 24);
+      syncScrolled();
+      window.addEventListener("scroll", syncScrolled, { passive: true });
+      return () => window.removeEventListener("scroll", syncScrolled);
     }
 
     const io = new IntersectionObserver(
