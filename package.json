@@ -9,6 +9,7 @@
     "seed": "node scripts/seed.mjs"
   },
   "dependencies": {
+    "geist": "^1.9.2",
     "lenis": "^1.3.29",
     "libsql": "^0.5.29",
     "next": "14.2.5",

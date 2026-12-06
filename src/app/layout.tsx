@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { GeistSans } from "geist/font/sans";
 import MobileDock from "@/components/MobileDock";
 import MotionShell from "@/components/MotionShell";
 import LogoLink from "@/components/LogoLink";
@@ -16,7 +17,7 @@ export const viewport = { viewportFit: "cover" as const };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" suppressHydrationWarning>
+    <html lang="id" className={GeistSans.variable} suppressHydrationWarning>
         <head>
           <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("sidestage_theme");if(t==="light")document.documentElement.classList.add("light")}catch(e){}` }} />
         </head>
@@ -27,7 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             via html.is-scrolled (set by MotionShell): wide + transparent at the top (see
             globals.css), the narrower glass pill once scrolled past 24px. */}
         <header className="fixed top-3 inset-x-0 z-50 px-4">
-          <div className="header-pill mx-auto flex items-center justify-between max-w-[1120px] [.is-scrolled_&]:max-w-[880px] h-14 rounded-[22px] glass-strong border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.5)] px-3 transition-[max-width,background-color,border-color,box-shadow] duration-500 ease-out motion-reduce:transition-none">
+          <div className="header-pill mx-auto flex items-center justify-between max-w-[1360px] [.is-scrolled_&]:max-w-[1120px] h-14 rounded-[22px] glass-strong border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.5)] px-3 transition-[max-width,background-color,border-color,box-shadow] duration-500 ease-out motion-reduce:transition-none">
             <LogoLink />
             <HeaderNav />
             <ThemeToggle />
