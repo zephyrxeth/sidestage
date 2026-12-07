@@ -35,7 +35,7 @@ export default async function OgImage({ params }: { params: Params }) {
           </div>
           <div style={{ fontSize: 28, color: "#a1a1aa", marginTop: 24 }}>{dateStr}</div>
           <div style={{ fontSize: 28, color: "#a1a1aa" }}>{e.venue_name || e.venue_text || "Venue TBA"}</div>
-          <div style={{ fontSize: 26, color: "#ef4444", fontWeight: 800, marginTop: 24 }}>{e.price_info || "Info tiket di sumber resmi"}</div>
+          <div style={{ fontSize: 26, color: "#ef4444", fontWeight: 800, marginTop: 24 }}>Info tiket di sumber resmi</div>
           <div style={{ fontSize: 20, color: "#71717a", marginTop: 32 }}>SIDESTAGE — live music di kotamu</div>
         </div>
       </div>

@@ -92,8 +92,7 @@ export default async function EventPage({ params }: { params: Params }) {
         <div className="grid grid-cols-2 gap-3 text-sm">
           <div><p className="text-muted text-xs">{t("event.time")}</p><p className="font-semibold">{fmtWibDate(e.starts_at, undefined, lang)}<br />{fmtWibTime(e.starts_at, lang)} WIB</p></div>
           <div><p className="text-muted text-xs">{t("event.location")}</p><p className="font-semibold">{venue}<br />{e.city}</p></div>
-          <div><p className="text-muted text-xs">{t("event.price")}</p><p className="font-semibold">{e.price_info || "TBA"}</p></div>
-          <div><p className="text-muted text-xs">{t("event.interest")}</p><p className="font-semibold">{tf("event.interestedCount", { n: interested })}</p></div>
+                    <div><p className="text-muted text-xs">{t("event.interest")}</p><p className="font-semibold">{tf("event.interestedCount", { n: interested })}</p></div>
         </div>
         {artists.length > 0 && (
           <div>

@@ -6,7 +6,7 @@ import { useLang } from "./LangProvider";
 
 export default function SubmitForm({ cities }: { cities: { id: number; name: string; venues: { id: number; name: string }[] }[] }) {
   const { t, tf } = useLang();
-  const [form, setForm] = useState({ title: "", type: "gig", starts_at: "", city_id: cities[0]?.id || "", venue_id: "", venue_text: "", description: "", source_url: "", source_type: "instagram", ticket_url: "", price_info: "", artist_names: "" });
+  const [form, setForm] = useState({ title: "", type: "gig", starts_at: "", city_id: cities[0]?.id || "", venue_id: "", venue_text: "", description: "", source_url: "", source_type: "instagram", ticket_url: "", artist_names: "" });
   const [poster, setPoster] = useState<{ poster_path: string } | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string; link?: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -64,8 +64,6 @@ export default function SubmitForm({ cities }: { cities: { id: number; name: str
           <input className="input mt-1" value={form.artist_names} onChange={e => set("artist_names", e.target.value)} placeholder="Band A, Band B" /></label>
         <label className="block text-sm"><span className="text-muted text-xs">{t("sf.description")}</span>
           <textarea className="input mt-1" rows={3} value={form.description} onChange={e => set("description", e.target.value)} maxLength={2000} /></label>
-        <label className="block text-sm"><span className="text-muted text-xs">{t("sf.price")}</span>
-          <input className="input mt-1" value={form.price_info} onChange={e => set("price_info", e.target.value)} placeholder={t("sf.pricePlaceholder")} /></label>
       </div>
 
       <div className="rounded-xl border border-line bg-zinc-900 p-4 space-y-3">
