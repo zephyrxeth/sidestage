@@ -2,16 +2,20 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import ThemeToggle from "./ThemeToggle";
+import LangToggle from "./LangToggle";
+import { useLang } from "./LangProvider";
 
+// Each item carries both labels; "Make a List" is a feature name and never changes.
 export const MENU_ITEMS = [
-  { href: "/explore", label: "Jelajah", icon: "◎" },
-  { href: "/request", label: "Minta artis", icon: "☆" },
-  { href: "/submit", label: "Kirim acara", icon: "✚" },
-  { href: "/account", label: "Akun", icon: "◉" },
-  { href: "/struk", label: "Make a List", icon: "▤" },
+  { href: "/explore", en: "Explore", id: "Jelajah", icon: "◎" },
+  { href: "/request", en: "Request Artist", id: "Minta Artis", icon: "☆" },
+  { href: "/submit", en: "Submit Event", id: "Kirim Acara", icon: "✚" },
+  { href: "/account", en: "Account", id: "Akun", icon: "◉" },
+  { href: "/struk", en: "Make a List", id: "Make a List", icon: "▤" },
 ];
 
 export default function HamburgerMenu({ direction = "up", align = "center", size = "md" }: { direction?: "up" | "down"; align?: "center" | "right"; size?: "md" | "sm" }) {
+  const { locale, t } = useLang();
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -51,7 +55,7 @@ export default function HamburgerMenu({ direction = "up", align = "center", size
         onClick={() => setOpen(o => !o)}
         aria-expanded={open}
         aria-controls={menuId}
-        aria-label={open ? "Tutup menu" : "Buka menu"}
+        aria-label={open ? t("nav.closeMenu") : t("nav.openMenu")}
         className={btnCls}
       >
         {open ? (
@@ -78,10 +82,13 @@ export default function HamburgerMenu({ direction = "up", align = "center", size
               className="flex items-center gap-3 px-5 py-3 text-sm font-semibold text-zinc-200 active:bg-white/10 hover:bg-white/10 border-b border-white/10"
             >
               <span className="text-red-400 text-lg leading-none w-6 text-center" aria-hidden="true">{n.icon}</span>
-              {n.label}
+              {n[locale]}
             </Link>
           ))}
           <ThemeToggle row />
+          <div className="flex px-3 py-2 border-t border-white/10 text-zinc-200">
+            <LangToggle />
+          </div>
         </div>
       )}
     </div>

@@ -22,13 +22,13 @@ import { useEffect, useRef, useState } from "react";
    z-index and not the depth, so the stage is flat (no preserve-3d)
    and the perspective sits on the stage itself, aimed at the
    block's middle as it was when it sat on .csw. */
-const W = 360;
-const H = 350;
-const CW = 196;
-const CH = 246;
-const STEP_X = 34;
-const STEP_Y = 26;
-const STEP_Z = 70;
+const W = 480;
+const H = 460;
+const CW = 264;
+const CH = 330;
+const STEP_X = 44;
+const STEP_Y = 34;
+const STEP_Z = 90;
 type Card = { id: string; title: string; src: string };
 const CARDS: Card[] = [
   { id: "joyland", title: "Joyland Sessions", src: "/uploads/12-1795722368.jpg" },
@@ -141,11 +141,15 @@ export function CardSwap({
               style={{
                 zIndex: CARDS.length - k,
                 "--t": slot(k),
+                /* depth blur: only the front card is sharp (the drag never touches filter) */
+                filter: k === 0 ? "blur(0px)" : `blur(${Math.min(2 + k * 1.5, 6)}px) brightness(${1 - k * 0.06})`,
               } as React.CSSProperties}
               onPointerDown={(e) => grab(e, c.id, front)}
             >
               <img className="csw-photo" src={c.src} alt="" draggable={false} />
               <div className="csw-tag">{c.title}</div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/logo-ravine.png" alt="" aria-hidden="true" className="csw-raven" />
             </div>
           );
         })}

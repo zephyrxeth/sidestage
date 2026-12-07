@@ -1,9 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useLang } from "./LangProvider";
 
 const KEY = "sidestage_theme";
 
 export default function ThemeToggle({ row = false }: { row?: boolean }) {
+  const { t } = useLang();
   const [light, setLight] = useState(false);
   const [ready, setReady] = useState(false);
 
@@ -28,7 +30,7 @@ export default function ThemeToggle({ row = false }: { row?: boolean }) {
         aria-pressed={ready ? light : undefined}
       >
         <span className="text-lg leading-none w-6 text-center" aria-hidden="true">{light ? "☾" : "☀"}</span>
-        {light ? "Mode Gelap" : "Mode Terang"}
+        {light ? t("theme.dark") : t("theme.light")}
       </button>
     );
   }
@@ -37,7 +39,7 @@ export default function ThemeToggle({ row = false }: { row?: boolean }) {
     <button
       type="button"
       onClick={toggle}
-      aria-label={light ? "Ganti ke mode gelap" : "Ganti ke mode terang"}
+      aria-label={light ? t("theme.toDarkAria") : t("theme.toLightAria")}
       className="glass rounded-xl w-10 h-10 flex items-center justify-center text-lg focus-visible:ring-2 focus-visible:ring-red-400/60 focus-visible:outline-none"
     >
       <span aria-hidden="true">{ready ? (light ? "☾" : "☀") : "☀"}</span>

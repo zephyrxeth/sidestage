@@ -2,13 +2,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MENU_ITEMS } from "./HamburgerMenu";
+import { useLang } from "./LangProvider";
 
 /** Inline header navigation (md+). Same items as the hamburger menu, as plain text links. */
 export default function HeaderNav() {
   const pathname = usePathname();
+  const { locale, t } = useLang();
   return (
-    <nav aria-label="Menu utama" className="header-nav hidden md:flex items-center gap-1 xl:gap-2">
-      {MENU_ITEMS.map(({ href, label }) => {
+    <nav aria-label={t("nav.mainMenu")} className="header-nav hidden md:flex items-center gap-1 xl:gap-2">
+      {MENU_ITEMS.map(({ href, ...labels }) => {
+        const label = labels[locale];
         const active = pathname === href;
         return (
           <Link

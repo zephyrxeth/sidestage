@@ -8,11 +8,14 @@
  * entri riwayat ganda — tombol Back browser tetap berperilaku normal.
  * Fallback href="/" tetap jalan tanpa JS.
  */
+import { useLang } from "./LangProvider";
+
 export default function LogoLink() {
+  const { t } = useLang();
   return (
     <a
       href="/"
-      aria-label="SIDESTAGE — beranda"
+      aria-label={t("nav.homeAria")}
       className="flex items-center"
       onClick={(e) => {
         e.preventDefault();

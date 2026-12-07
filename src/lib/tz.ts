@@ -32,10 +32,10 @@ export function utcDate(utc: string): Date {
   return new Date(`${d}T${hh}:${mm}:${ss}Z`);
 }
 
-export function fmtWibDate(utc: string, opts: Intl.DateTimeFormatOptions = { dateStyle: "full" }): string {
-  return utcDate(utc).toLocaleDateString("id-ID", { ...opts, timeZone: "Asia/Jakarta" });
+export function fmtWibDate(utc: string, opts: Intl.DateTimeFormatOptions = { dateStyle: "full" }, lang = "id-ID"): string {
+  return utcDate(utc).toLocaleDateString(lang, { ...opts, timeZone: "Asia/Jakarta" });
 }
 
-export function fmtWibTime(utc: string): string {
-  return utcDate(utc).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
+export function fmtWibTime(utc: string, lang = "id-ID"): string {
+  return utcDate(utc).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 }
