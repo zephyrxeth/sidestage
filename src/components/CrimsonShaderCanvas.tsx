@@ -170,6 +170,16 @@ export default function CrimsonShaderCanvas({
     };
     resize();
 
+    // keep the render surface in sync with the canvas's layout size: re-measure on every
+    // content-box change, plus once after the first frame and once fonts have loaded
+    let disposed = false;
+    const resizeObserver = new ResizeObserver(() => resize());
+    resizeObserver.observe(canvas);
+    const settleRaf = window.requestAnimationFrame(() => resize());
+    document.fonts?.ready.then(() => {
+      if (!disposed) resize();
+    });
+
     let targetX = 0.62;
     let targetY = 0.52;
     let curX = 0.62;
@@ -209,7 +219,10 @@ export default function CrimsonShaderCanvas({
     rafId = window.requestAnimationFrame(render);
 
     return () => {
+      disposed = true;
       window.cancelAnimationFrame(rafId);
+      window.cancelAnimationFrame(settleRaf);
+      resizeObserver.disconnect();
       observer.disconnect();
       window.removeEventListener("pointermove", onPointer);
       window.removeEventListener("resize", resize);
