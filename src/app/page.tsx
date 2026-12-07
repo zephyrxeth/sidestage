@@ -7,6 +7,8 @@ import Marquee from "@/components/Marquee";
 import CrimsonShaderCanvas from "@/components/CrimsonShaderCanvas";
 import { CardSwap } from "@/components/CardSwap";
 import CardsWip from "@/components/CardsWip";
+import { getLocale } from "@/lib/i18n-server";
+import { tr, trf, type DictKey } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -18,8 +20,8 @@ const PROMOTERS = [
   { name: "Pestapora", logo: "/logos/pestapora.svg", url: "https://pestapora.com", tagline: "Festival musik independen" },
   { name: "Soundrenaline", logo: "/logos/soundrenaline.png", url: "https://www.soundrenaline.id", tagline: "Festival musik alternatif" },
   { name: "The Sounds Project", logo: "/logos/thesoundsproject.png", url: "https://thesoundsproject.com", tagline: "Festival tahunan multi-genre, Jakarta" },
-  { name: "Hammersonic", logo: "", url: "https://hammersonic.com", tagline: "Festival metal terbesar di Asia Tenggara" },
-  { name: "Synchronize Fest", logo: "", url: "https://synchronizefestival.com", tagline: "Perayaan musik lintas genre, Jakarta" },
+  { name: "Hammersonic", logo: "/logos/hammersonic.png", url: "https://hammersonic.com", tagline: "Festival metal terbesar di Asia Tenggara" },
+  { name: "Synchronize Fest", logo: "/logos/synchronize.png", url: "https://synchronizefestival.com", tagline: "Perayaan musik lintas genre, Jakarta" },
 ];
 
 const CURATED_TICKER = [
@@ -59,6 +61,9 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
   const stats = siteStats();
   const upcoming = upcomingEvents(5);
   const demand = topDemandEvent();
+  const locale = getLocale();
+  const t = (key: DictKey) => tr(locale, key);
+  const tf = (key: DictKey, vars: Record<string, string | number>) => trf(locale, key, vars);
 
   return (
     <div>
@@ -72,7 +77,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
           </div>
           <div className="relative z-10 mx-auto max-w-4xl px-4 pt-28 pb-16 text-center" data-hero-content>
             <h1 data-reveal style={{ "--reveal-delay": "90ms" } as React.CSSProperties} className="mt-5 font-black tracking-tighter leading-[0.85]">
-              <span className="block text-[15vw] sm:text-9xl uppercase">
+              <span className="block whitespace-nowrap text-[13vw] sm:text-[5.5rem] uppercase">
                 <span className="text-zinc-100">KILL THE</span> <span className="stroke-text">SCROLL.</span>
               </span>
               <span className="block text-[11vw] sm:text-8xl uppercase mt-1">
@@ -80,16 +85,16 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
               </span>
             </h1>
             <p data-reveal style={{ "--reveal-delay": "180ms" } as React.CSSProperties} className="mt-6 text-sm sm:text-base text-zinc-400 max-w-md mx-auto leading-relaxed">
-              Gig, konser, dan festival — setiap cantuman memiliki sumber yang diperiksa oleh manusia, bukan robot.
+              {t("hero.sub")}
             </p>
             <p data-reveal style={{ "--reveal-delay": "260ms" } as React.CSSProperties} className="mt-5 flex justify-center gap-3 flex-wrap text-xs font-bold uppercase tracking-wide">
-              <span className="rounded-full glass px-3 py-1 text-zinc-300">{stats.events} acara terverifikasi</span>
-              <span className="rounded-full glass px-3 py-1 text-zinc-300">{stats.cities} kota</span>
-              <span className="rounded-full glass px-3 py-1 text-zinc-300">{stats.artists} artis penampil</span>
+              <span className="rounded-full glass px-3 py-1 text-zinc-300">{tf("hero.statEvents", { n: stats.events })}</span>
+              <span className="rounded-full glass px-3 py-1 text-zinc-300">{tf("hero.statCities", { n: stats.cities })}</span>
+              <span className="rounded-full glass px-3 py-1 text-zinc-300">{tf("hero.statArtists", { n: stats.artists })}</span>
             </p>
-            <form data-reveal style={{ "--reveal-delay": "340ms" } as React.CSSProperties} method="get" className="mt-7 max-w-2xl mx-auto glass rounded-2xl p-2 flex gap-2" aria-label="Cari acara">
-              <input name="q" defaultValue={q} placeholder="Acara apa yang Anda cari?" aria-label="Cari acara" className="input !border-0 !bg-transparent flex-1" />
-              <button type="submit" aria-label="Cari" className="btn shrink-0 !px-3.5">
+            <form data-reveal style={{ "--reveal-delay": "340ms" } as React.CSSProperties} method="get" className="mt-7 max-w-2xl mx-auto glass rounded-2xl p-2 flex gap-2" aria-label={t("hero.searchAria")}>
+              <input name="q" defaultValue={q} placeholder={t("hero.searchPlaceholder")} aria-label={t("hero.searchAria")} className="input !border-0 !bg-transparent flex-1" />
+              <button type="submit" aria-label={t("hero.searchButton")} className="btn shrink-0 !px-3.5">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
               </button>
             </form>
@@ -103,7 +108,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
               <span key={rep} className="flex items-center gap-10 whitespace-nowrap pr-10" aria-hidden={rep === 1}>
                 {PROMOTERS.map((p, i) => (
                   <span key={i} className="flex items-center gap-10">
-                    <a href={p.url} target="_blank" rel="noopener noreferrer" title={`Buka situs ${p.name}`} aria-label={p.name}>
+                    <a href={p.url} target="_blank" rel="noopener noreferrer" title={tf("ticker.openSite", { name: p.name })} aria-label={p.name}>
                       {p.logo ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={p.logo} alt={p.name} className="h-5 sm:h-6 w-auto object-contain opacity-80 hover:opacity-100 hover:scale-110 transition-all" loading="lazy" />
@@ -139,12 +144,12 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
             ON THE <span className="stroke-text">RADAR</span>
           </h2>
           <FilterForm className="flex gap-2 flex-wrap">
-            <select name="city" defaultValue={city} aria-label="Filter kota" className="input !w-auto text-xs py-1.5">
-              <option value="">Semua kota</option>
+            <select name="city" defaultValue={city} aria-label={t("filter.cityAria")} className="input !w-auto text-xs py-1.5">
+              <option value="">{t("filter.allCities")}</option>
               {cities().map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
             </select>
-            <select name="genre" defaultValue={genre} aria-label="Filter genre" className="input !w-auto text-xs py-1.5">
-              <option value="">Semua genre</option>
+            <select name="genre" defaultValue={genre} aria-label={t("filter.genreAria")} className="input !w-auto text-xs py-1.5">
+              <option value="">{t("filter.allGenres")}</option>
               {genres().map(g => <option key={g.id} value={g.name}>{g.name}</option>)}
             </select>
             {from && <input type="hidden" name="from" value={from} />}
@@ -155,14 +160,14 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
         <Suspense fallback={null}>
           {events.length === 0 ? (
             <div className="glass rounded-2xl p-8 text-center">
-              <p className="font-bold text-lg uppercase">Belum ada acara</p>
-              <p className="text-sm text-muted mt-1">Silakan hapus filter, atau <Link href="/request" className="text-red-400 underline">ajukan permintaan artis</Link> agar promotor dapat melihat minat Anda.</p>
+              <p className="font-bold text-lg uppercase">{t("home.emptyTitle")}</p>
+              <p className="text-sm text-muted mt-1">{t("home.emptyBodyA")} <Link href="/request" className="text-red-400 underline">{t("home.emptyBodyLink")}</Link> {t("home.emptyBodyB")}</p>
             </div>
           ) : (
             <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               {events.map((e, i) => (
                 <li key={e.id} data-reveal style={{ "--reveal-delay": `${(i % 4) * 80}ms` } as React.CSSProperties}>
-                  <EventCard e={e} />
+                  <EventCard e={e} locale={locale} />
                 </li>
               ))}
             </ul>
@@ -173,14 +178,14 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
       {/* ── cara kerja ── */}
       <div className="px-4 py-10 max-w-[1440px] mx-auto">
         <h2 data-reveal className="text-3xl sm:text-5xl font-black uppercase tracking-tight">
-          Mengapa <span className="stroke-text">dapat dipercaya</span>
+          {t("home.whyA")} <span className="stroke-text">{t("home.whyB")}</span>
         </h2>
-        <p data-reveal style={{ "--reveal-delay": "90ms" } as React.CSSProperties} className="text-sm text-muted mb-6 mt-2">Bukan hasil penarikan data otomatis. Setiap acara melewati tiga langkah sebelum tampil dalam agenda.</p>
+        <p data-reveal style={{ "--reveal-delay": "90ms" } as React.CSSProperties} className="text-sm text-muted mb-6 mt-2">{t("home.whyPara")}</p>
         <ol className="grid sm:grid-cols-3 gap-3">
           {[
-            { n: "01", t: "Pengajuan oleh Scout", d: "Komunitas mengirimkan acara beserta tautan sumber resmi — poster, tanggal, tempat, dan harga." },
-            { n: "02", t: "Moderasi dan verifikasi", d: "Admin memeriksa sumbernya. Cantuman memperoleh status terverifikasi sumber atau resmi sebelum ditampilkan." },
-            { n: "03", t: "Permintaan meningkat", d: "Pengunjung menandai \"saya ikut\". Angka minat menjadi sinyal bagi promotor dan penyelenggara acara." },
+            { n: "01", t: t("home.step1Title"), d: t("home.step1Body") },
+            { n: "02", t: t("home.step2Title"), d: t("home.step2Body") },
+            { n: "03", t: t("home.step3Title"), d: t("home.step3Body") },
           ].map((s, i) => (
             <li key={s.n} data-reveal style={{ "--reveal-delay": `${i * 100}ms` } as React.CSSProperties} className="group card p-5">
               <p className="text-red-400 font-black text-3xl">{s.n}</p>
@@ -189,46 +194,62 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
             </li>
           ))}
         </ol>
+
+        {/* ── trust: our promise ── */}
+        <div data-reveal className="mt-12">
+          <h3 className="text-xl sm:text-2xl font-black uppercase tracking-tight">{t("trust.promiseTitle")}</h3>
+          <p className="text-sm text-muted mt-1">{t("trust.promiseSub")}</p>
+        </div>
+        <div className="grid sm:grid-cols-3 gap-6 mt-6">
+          {[
+            { t: t("trust.sourcesTitle"), d: t("trust.sourcesBody") },
+            { t: t("trust.moderatedTitle"), d: t("trust.moderatedBody") },
+            { t: t("trust.noTicketsTitle"), d: t("trust.noTicketsBody") },
+          ].map((x, i) => (
+            <div key={x.t} data-reveal style={{ "--reveal-delay": `${i * 100}ms` } as React.CSSProperties}>
+              <h3 className="font-black text-xl uppercase tracking-tight">{x.t}</h3>
+              <p className="text-sm text-muted mt-1.5 leading-relaxed">{x.d}</p>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* ── demand signal moment ── */}
       <div data-reveal="scale" className="px-4 py-14 text-center">
         {demand && demand.interest > 0 ? (
           <>
-            <p className="text-[11px] uppercase tracking-[0.4em] text-red-400/80 font-bold">● Sinyal permintaan — langsung dari komunitas</p>
+            <p className="text-[11px] uppercase tracking-[0.4em] text-red-400/80 font-bold">{t("demand.eyebrow")}</p>
             <p className="text-4xl sm:text-7xl font-black tracking-tighter uppercase leading-[1.05] max-w-4xl mx-auto mt-6">
-              <span className="text-red-400">{demand.interest}</span> orang ingin menonton{" "}
+              <span className="text-red-400">{demand.interest}</span> {t("demand.want")}{" "}
               <Link href={`/event/${demand.event.slug}`} className="shine">{demand.event.title}</Link>
-              {" "}di {demand.event.venue_name || demand.event.venue_text || demand.event.city}.
+              {" "}{t("demand.at")} {demand.event.venue_name || demand.event.venue_text || demand.event.city}.
             </p>
-            <Link href={`/event/${demand.event.slug}`} className="btn inline-block mt-8">Saya juga ingin menonton →</Link>
+            <Link href={`/event/${demand.event.slug}`} className="btn inline-block mt-8">{t("demand.cta")}</Link>
           </>
         ) : (
           <>
             <p className="text-4xl sm:text-7xl font-black tracking-tighter uppercase leading-[1.05] max-w-4xl mx-auto">
-              Jadilah yang pertama menyatakan <span className="text-red-400">&quot;saya ingin menonton.&quot;</span>
+              {t("demand.firstA")} <span className="text-red-400">{t("demand.firstB")}</span>
             </p>
-            <Link href="/request" className="btn inline-block mt-8">Ajukan artis →</Link>
+            <Link href="/request" className="btn inline-block mt-8">{t("demand.requestCta")}</Link>
           </>
         )}
       </div>
 
       {/* ── tumpukan kartu: komponen Card swap (Bencho, MIT) ── */}
       <CardsWip>
-      <div className="px-4 py-10 max-w-[1440px] mx-auto">
+      <div className="px-4 py-16 max-w-[1440px] mx-auto">
         <div className="grid md:grid-cols-2 gap-8 items-center">
           <div data-reveal>
-            <p className="text-[11px] uppercase tracking-[0.4em] text-red-400/80 font-bold">● Sudut bermain</p>
             <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight mt-3">
               CARDS
             </h2>
             <p className="text-sm text-muted mt-3 leading-relaxed max-w-md">
-              Tekan atau seret kartu terdepan untuk memindahkannya ke belakang tumpukan.
-              Tumpukan berganti sendiri setiap beberapa detik, dan berhenti selama Anda menyentuhnya.
+              {t("home.cardsPara")}
             </p>
           </div>
           <div data-reveal style={{ "--reveal-delay": "120ms" } as React.CSSProperties} className="flex justify-center">
-            <div className="scale-90 sm:scale-100">
+            <div className="scale-[0.68] sm:scale-90 lg:scale-100">
               <CardSwap auto every={6} />
             </div>
           </div>
@@ -239,9 +260,9 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
       {/* ── promoter directory ── */}
       <div className="px-4 py-10 max-w-[1440px] mx-auto" id="promoters">
         <h2 data-reveal className="text-3xl font-black uppercase tracking-tight mb-1">
-          Promotor <span className="stroke-text">dan festival</span>
+          {t("home.promotersHeadingA")} <span className="stroke-text">{t("home.promotersHeadingB")}</span>
         </h2>
-        <p data-reveal style={{ "--reveal-delay": "90ms" } as React.CSSProperties} className="text-sm text-muted mb-5">Organisasi di balik panggung-panggung besar Indonesia — kunjungi situs resmi mereka untuk memperoleh tiket dan informasi langsung.</p>
+        <p data-reveal style={{ "--reveal-delay": "90ms" } as React.CSSProperties} className="text-sm text-muted mb-5">{t("home.promotersPara")}</p>
         <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-3">
           {PROMOTERS.map((p, i) => (
             <li key={p.name} data-reveal style={{ "--reveal-delay": `${(i % 6) * 60}ms` } as React.CSSProperties}>
@@ -256,23 +277,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
             </li>
           ))}
         </ul>
-        <p className="text-[11px] text-muted mt-3">Logo © masing-masing promotor — ditampilkan untuk atribusi dan navigasi, bukan bentuk dukungan.</p>
-      </div>
-
-      {/* ── trust ── */}
-      <div className="px-4 py-10 border-t border-zinc-800/60 max-w-[1440px] mx-auto">
-        <div className="grid sm:grid-cols-3 gap-6">
-          {[
-            { t: "Sumber tercatat.", d: "Setiap cantuman memiliki tautan sumber dan tanggal pemeriksaan — dapat Anda periksa sendiri di halaman acara." },
-            { t: "Dimoderasi.", d: "Diverifikasi oleh manusia, bukan bot. Acara tanpa sumber tidak ditampilkan." },
-            { t: "Bukan platform tiket.", d: "Pembelian tetap dilakukan di situs resmi promotor. SIDESTAGE hanya membantu Anda menemukan panggungnya." },
-          ].map((x, i) => (
-            <div key={x.t} data-reveal style={{ "--reveal-delay": `${i * 100}ms` } as React.CSSProperties}>
-              <h3 className="font-black text-xl uppercase tracking-tight">{x.t}</h3>
-              <p className="text-sm text-muted mt-1.5 leading-relaxed">{x.d}</p>
-            </div>
-          ))}
-        </div>
+        <p className="text-[11px] text-muted mt-3">{t("home.promotersNote")}</p>
       </div>
 
     </div>

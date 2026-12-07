@@ -6,24 +6,31 @@ import MotionShell from "@/components/MotionShell";
 import LogoLink from "@/components/LogoLink";
 import HeaderNav from "@/components/HeaderNav";
 import ThemeToggle from "@/components/ThemeToggle";
+import LangToggle from "@/components/LangToggle";
+import LangProvider from "@/components/LangProvider";
+import { getLocale } from "@/lib/i18n-server";
+import { tr } from "@/lib/i18n";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "SIDESTAGE - A Collective Radar", template: "%s · SIDESTAGE" },
-  description: "Penemuan konser berbasis komunitas untuk Indonesia. Temukan gig, konser, dan festival berdasarkan kota, tanggal, dan genre.",
+  description: "Community-driven concert discovery for Indonesia. Find gigs, concerts and festivals by city, date and genre.",
 };
 
 export const viewport = { viewportFit: "cover" as const };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = getLocale();
+  const t = (key: Parameters<typeof tr>[1]) => tr(locale, key);
   return (
-    <html lang="id" className={GeistSans.variable} suppressHydrationWarning>
+    <html lang={locale} className={GeistSans.variable} suppressHydrationWarning>
         <head>
           <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("sidestage_theme");if(t==="light")document.documentElement.classList.add("light")}catch(e){}` }} />
         </head>
       <body className="bg-paper text-ink antialiased min-h-screen flex flex-col">
+        <LangProvider locale={locale}>
         <MotionShell />
-        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-2 focus:left-2 focus:rounded-xl focus:bg-red-500 focus:px-4 focus:py-2 focus:text-sm focus:font-bold">Langsung ke konten</a>
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-2 focus:left-2 focus:rounded-xl focus:bg-red-500 focus:px-4 focus:py-2 focus:text-sm focus:font-bold">{t("nav.skip")}</a>
         {/* floating glass header pill — logo left, nav centre, theme toggle right. Scroll-aware
             via html.is-scrolled (set by MotionShell): wide + transparent at the top (see
             globals.css), the narrower glass pill once scrolled past 24px. */}
@@ -31,7 +38,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="header-pill mx-auto flex items-center justify-between max-w-[1360px] [.is-scrolled_&]:max-w-[1120px] h-14 rounded-[22px] glass-strong border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.5)] px-3 transition-[max-width,background-color,border-color,box-shadow] duration-500 ease-out motion-reduce:transition-none">
             <LogoLink />
             <HeaderNav />
-            <ThemeToggle />
+            <div className="flex items-center gap-1.5">
+              <LangToggle />
+              <ThemeToggle />
+            </div>
           </div>
         </header>
         <main id="main" className="flex-1 w-full pt-20 pb-6">{children}</main>
@@ -49,22 +59,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <p className="text-xs font-medium text-zinc-900 mt-5">© 2026 SIDESTAGE. All rights reserved.</p>
               </div>
               <div className="flex gap-14 sm:gap-20 sm:text-right">
-                <nav aria-label="Jelajah">
-                  <p className="text-sm font-bold uppercase tracking-[0.15em] text-zinc-950 mb-6">Jelajah</p>
+                <nav aria-label={t("footer.explore")}>
+                  <p className="text-sm font-bold uppercase tracking-[0.15em] text-zinc-950 mb-6">{t("footer.explore")}</p>
                   <ul className="space-y-5">
-                    {[["Semua event","/explore"],["Gig","/?type=gig"],["Konser","/?type=concert"],["Festival","/?type=festival"]].map(([l,h]) => (
+                    {[[t("footer.allEvents"),"/explore"],[t("footer.gigs"),"/?type=gig"],[t("footer.concerts"),"/?type=concert"],[t("footer.festivals"),"/?type=festival"]].map(([l,h]) => (
                       <li key={l}><Link href={h} className="text-[12px] font-bold uppercase tracking-[0.12em] text-zinc-900/80 hover:text-black transition-colors">{l}</Link></li>
                     ))}
                   </ul>
                 </nav>
-                <nav aria-label="Komunitas">
-                  <p className="text-sm font-bold uppercase tracking-[0.15em] text-zinc-950 mb-6">Komunitas</p>
+                <nav aria-label={t("footer.community")}>
+                  <p className="text-sm font-bold uppercase tracking-[0.15em] text-zinc-950 mb-6">{t("footer.community")}</p>
                   <ul className="space-y-5">
-                    {[["Request artis","/request"],["Submit event","/submit"],["Make a List","/struk"],["Masuk / Login","/login"]].map(([l,h]) => (
+                    {[[t("footer.requestArtist"),"/request"],[t("footer.submitEvent"),"/submit"],["Make a List","/struk"],[t("footer.login"),"/login"]].map(([l,h]) => (
                       <li key={l}><Link href={h} className="text-[12px] font-bold uppercase tracking-[0.12em] text-zinc-900/80 hover:text-black transition-colors">{l}</Link></li>
                     ))}
                   </ul>
-                  <div className="flex sm:justify-end items-center gap-4 mt-8" aria-label="Media sosial">
+                  <div className="flex sm:justify-end items-center gap-4 mt-8" aria-label={t("footer.social")}>
                     <a href="#" aria-label="Instagram" className="text-zinc-900 hover:text-black transition-colors">
                       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.6" cy="6.4" r="1.2" fill="currentColor" stroke="none"/></svg>
                     </a>
@@ -86,6 +96,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         {/* mobile floating dock — hamburger menu */}
         <MobileDock />
+        </LangProvider>
       </body>
     </html>
   );
