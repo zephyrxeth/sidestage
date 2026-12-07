@@ -49,9 +49,6 @@ html.lenis, html.lenis body { height: auto; }
 /* hero: background drifts down, content floats up and fades as you scroll */
 [data-hero] { --hero-y: 0; }
 [data-hero-bg] { transform: translateY(calc(var(--hero-y) * 0.28)) scale(1.06); will-change: transform; }
-/* the photo itself slowly breathes — a living hero, never a frozen one */
-@keyframes hero-drift { from { transform: scale(1.01) translateY(0); } to { transform: scale(1.1) translateY(-1.6%); } }
-[data-hero-bg] img { animation: hero-drift 26s ease-in-out infinite alternate; will-change: transform; }
 [data-hero-content] {
   transform: translateY(calc(var(--hero-y) * -0.18));
   opacity: calc(1 - var(--hero-y) / 520px);
@@ -77,7 +74,6 @@ html.is-scrolled:not(.light) header > .header-pill { background-color: rgba(13, 
 @media (prefers-reduced-motion: reduce) {
   [data-reveal] { opacity: 1; transform: none; filter: none; transition: none; }
   [data-hero-bg], [data-hero-content] { transform: none; opacity: 1; }
-  [data-hero-bg] img { animation: none; }
   .scroll-cue { animation: none; }
   html { scroll-behavior: auto; }
 }
@@ -264,6 +260,10 @@ html.light .hero-dark input::placeholder { color: #A1A1AA; }
     radial-gradient(60% 55% at 78% 30%, rgba(161,26,23,.16), transparent 60%),
     radial-gradient(45% 40% at 15% 75%, rgba(161,26,23,.10), transparent 65%);
 }
+
+/* hero shader (components/CrimsonShaderCanvas.tsx): gradient fallback shows until/unless WebGL paints */
+.crimson-shader-wrap { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(circle at 64% 46%, rgba(194, 7, 28, 0.56) 0%, rgba(110, 0, 10, 0.34) 36%, rgba(5, 5, 5, 0.98) 76%), linear-gradient(135deg, #1b0003 0%, #050505 62%, #290004 100%); }
+.crimson-shader-canvas { width: 100%; height: 100%; display: block; }
 
 /* ══ Card swap ════════════════════════════════════════════
    components/CardSwap.tsx. A stack in depth; each card's slot arrives as
