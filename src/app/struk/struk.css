@@ -138,10 +138,12 @@
     display:none;gap:10px;
     transform:translateY(115%);
     transition:transform .25s ease; }
-.struk-page .sticky-bar button { flex:1 }
+/* MobileDock hamburger disembunyikan di page struk (mobile) —
+     dock ada di layout (di luar .struk-page), jadi pakai :has() */
+  body:has(.struk-page) nav[aria-label="Menu utama"] { display:none }
 .struk-page .sticky-bar.show { transform:none }
 @media(max-width:900px) {
-.struk-page .sticky-bar { display:flex }
+.struk-page .sticky-bar { display:none } /* bar 3-button mobile dihapus (perkRequest user) */
 }
 @media(prefers-reduced-motion:reduce) {
 .struk-page .sticky-bar { transition:none }
