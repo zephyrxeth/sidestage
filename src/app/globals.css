@@ -64,6 +64,8 @@ html.is-scrolled header > div { box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6); back
 /* at the very top the pill is wide (max-w in layout.tsx) and fully transparent —
    theme-neutral, so it outranks html.light .glass-strong and the light border override */
 html:not(.is-scrolled) header > .header-pill { background-color: transparent; border-color: transparent !important; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* dark theme, scrolled: dark translucent fill (ala scrollshaders) so white nav text stays readable over bright content */
+html.is-scrolled:not(.light) header > .header-pill { background-color: rgba(13, 13, 15, 0.75); }
 
 /* scroll cue: gentle bob, no bounce spam */
 @keyframes cue-bob { 0%, 100% { transform: translateY(0); opacity: 0.9; } 50% { transform: translateY(5px); opacity: 0.5; } }
