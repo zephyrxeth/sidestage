@@ -6,6 +6,7 @@ import EventCard from "@/components/EventCard";
 import Marquee from "@/components/Marquee";
 import CrimsonShaderCanvas from "@/components/CrimsonShaderCanvas";
 import { CardSwap } from "@/components/CardSwap";
+import CardsWip from "@/components/CardsWip";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,9 @@ const PROMOTERS = [
   { name: "Java Festival Production", logo: "/logos/jfp.png", url: "https://javafestivalproduction.com", tagline: "Joyland Festival & lainnya" },
   { name: "Pestapora", logo: "/logos/pestapora.svg", url: "https://pestapora.com", tagline: "Festival musik independen" },
   { name: "Soundrenaline", logo: "/logos/soundrenaline.png", url: "https://www.soundrenaline.id", tagline: "Festival musik alternatif" },
+  { name: "The Sounds Project", logo: "/logos/thesoundsproject.png", url: "https://thesoundsproject.com", tagline: "Festival tahunan multi-genre, Jakarta" },
+  { name: "Hammersonic", logo: "", url: "https://hammersonic.com", tagline: "Festival metal terbesar di Asia Tenggara" },
+  { name: "Synchronize Fest", logo: "", url: "https://synchronizefestival.com", tagline: "Perayaan musik lintas genre, Jakarta" },
 ];
 
 const CURATED_TICKER = [
@@ -55,12 +59,6 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
   const stats = siteStats();
   const upcoming = upcomingEvents(5);
   const demand = topDemandEvent();
-  const chips = [
-    { label: "Semua", v: "", icon: "★" },
-    { label: "Gig", v: "gig", icon: "♪" },
-    { label: "Konser", v: "concert", icon: "◉" },
-    { label: "Festival", v: "festival", icon: "✷" },
-  ];
 
   return (
     <div>
@@ -73,13 +71,12 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
             <div className="absolute inset-x-0 bottom-0 h-32" style={{ background: "linear-gradient(to top, rgba(5,5,5,1), rgba(5,5,5,0))" }} />
           </div>
           <div className="relative z-10 mx-auto max-w-4xl px-4 pt-28 pb-16 text-center" data-hero-content>
-            <p data-reveal className="text-[11px] uppercase tracking-[0.4em] text-red-400/80 font-bold">● Sedang tayang — semua kota</p>
             <h1 data-reveal style={{ "--reveal-delay": "90ms" } as React.CSSProperties} className="mt-5 font-black tracking-tighter leading-[0.85]">
               <span className="block text-[15vw] sm:text-9xl uppercase">
-                <span className="stroke-text">Musik</span> <span className="text-zinc-100">live</span>
+                <span className="text-zinc-100">KILL THE</span> <span className="stroke-text">SCROLL.</span>
               </span>
               <span className="block text-[11vw] sm:text-8xl uppercase mt-1">
-                <span className="text-zinc-100">di kota Anda</span>
+                <span className="text-zinc-100">LIVE LOUD!</span>
               </span>
             </h1>
             <p data-reveal style={{ "--reveal-delay": "180ms" } as React.CSSProperties} className="mt-6 text-sm sm:text-base text-zinc-400 max-w-md mx-auto leading-relaxed">
@@ -92,28 +89,27 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
             </p>
             <form data-reveal style={{ "--reveal-delay": "340ms" } as React.CSSProperties} method="get" className="mt-7 max-w-2xl mx-auto glass rounded-2xl p-2 flex gap-2" aria-label="Cari acara">
               <input name="q" defaultValue={q} placeholder="Acara apa yang Anda cari?" aria-label="Cari acara" className="input !border-0 !bg-transparent flex-1" />
-              <button className="btn shrink-0">Cari ✦</button>
+              <button type="submit" aria-label="Cari" className="btn shrink-0 !px-3.5">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+              </button>
             </form>
-            <div data-reveal style={{ "--reveal-delay": "420ms" } as React.CSSProperties} className="mt-4 flex justify-center gap-2 flex-wrap">
-              {chips.map(c => (
-                <Link key={c.v} href={c.v ? `/?type=${c.v}` : "/"} className={`rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wide transition ${type === c.v ? "bg-red-500 text-white" : "glass text-zinc-300 hover:border-red-400/50"}`}>
-                  {c.icon} {c.label}
-                </Link>
-              ))}
-            </div>
           </div>
         </div>
 
         {/* diagonal glass ticker — promoter logos */}
         <div className="relative z-10 rotate-[-1.2deg] scale-105 rounded-xl py-3 glass-strong shadow-[0_8px_32px_rgba(239,68,68,0.25)] border border-red-500/40">
-          <Marquee duration="110s">
+          <Marquee duration="170s">
             {[0, 1].map(rep => (
               <span key={rep} className="flex items-center gap-10 whitespace-nowrap pr-10" aria-hidden={rep === 1}>
                 {PROMOTERS.map((p, i) => (
                   <span key={i} className="flex items-center gap-10">
                     <a href={p.url} target="_blank" rel="noopener noreferrer" title={`Buka situs ${p.name}`} aria-label={p.name}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={p.logo} alt={p.name} className="h-5 sm:h-6 w-auto object-contain opacity-80 hover:opacity-100 hover:scale-110 transition-all" loading="lazy" />
+                      {p.logo ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={p.logo} alt={p.name} className="h-5 sm:h-6 w-auto object-contain opacity-80 hover:opacity-100 hover:scale-110 transition-all" loading="lazy" />
+                      ) : (
+                        <span className="text-base sm:text-lg font-black uppercase tracking-wider text-zinc-200 whitespace-nowrap">{p.name}</span>
+                      )}
                     </a>
                     <span className="text-red-500/50 text-xs">◆</span>
                   </span>
@@ -122,12 +118,6 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
             ))}
           </Marquee>
         </div>
-
-        {/* scroll cue — ke agenda */}
-        <a href="#lineup" className="scroll-cue relative z-10 mx-auto -mt-2 mb-5 flex w-max flex-col items-center gap-1 text-[10px] font-bold uppercase tracking-[0.3em] text-zinc-400 hover:text-red-300 transition-colors" aria-label="Gulir ke agenda">
-          Gulir
-          <span aria-hidden="true">↓</span>
-        </a>
       </section>
 
       {/* ── lineup marquee ── */}
@@ -146,7 +136,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
       <div className="px-4 py-8 space-y-5 max-w-[1440px] mx-auto">
         <div data-reveal className="flex items-center justify-between flex-wrap gap-3">
           <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight">
-            Agenda <span className="stroke-text">langsung</span>
+            ON THE <span className="stroke-text">RADAR</span>
           </h2>
           <FilterForm className="flex gap-2 flex-wrap">
             <select name="city" defaultValue={city} aria-label="Filter kota" className="input !w-auto text-xs py-1.5">
@@ -169,7 +159,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
               <p className="text-sm text-muted mt-1">Silakan hapus filter, atau <Link href="/request" className="text-red-400 underline">ajukan permintaan artis</Link> agar promotor dapat melihat minat Anda.</p>
             </div>
           ) : (
-            <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               {events.map((e, i) => (
                 <li key={e.id} data-reveal style={{ "--reveal-delay": `${(i % 4) * 80}ms` } as React.CSSProperties}>
                   <EventCard e={e} />
@@ -224,12 +214,13 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
       </div>
 
       {/* ── tumpukan kartu: komponen Card swap (Bencho, MIT) ── */}
+      <CardsWip>
       <div className="px-4 py-10 max-w-[1440px] mx-auto">
         <div className="grid md:grid-cols-2 gap-8 items-center">
           <div data-reveal>
             <p className="text-[11px] uppercase tracking-[0.4em] text-red-400/80 font-bold">● Sudut bermain</p>
             <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight mt-3">
-              Tumpukan <span className="stroke-text">kartu</span>
+              CARDS
             </h2>
             <p className="text-sm text-muted mt-3 leading-relaxed max-w-md">
               Tekan atau seret kartu terdepan untuk memindahkannya ke belakang tumpukan.
@@ -243,6 +234,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
           </div>
         </div>
       </div>
+      </CardsWip>
 
       {/* ── promoter directory ── */}
       <div className="px-4 py-10 max-w-[1440px] mx-auto" id="promoters">
@@ -250,12 +242,16 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
           Promotor <span className="stroke-text">dan festival</span>
         </h2>
         <p data-reveal style={{ "--reveal-delay": "90ms" } as React.CSSProperties} className="text-sm text-muted mb-5">Organisasi di balik panggung-panggung besar Indonesia — kunjungi situs resmi mereka untuk memperoleh tiket dan informasi langsung.</p>
-        <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-3">
           {PROMOTERS.map((p, i) => (
             <li key={p.name} data-reveal style={{ "--reveal-delay": `${(i % 6) * 60}ms` } as React.CSSProperties}>
               <a href={p.url} target="_blank" rel="noopener noreferrer" title={p.name} aria-label={p.name} className="group flex h-24 items-center justify-center rounded-xl border border-white/5 bg-[#101012] px-4 transition-colors hover:border-red-400/40">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.logo} alt={`Logo ${p.name}`} className="max-h-10 w-auto max-w-full object-contain opacity-60 grayscale transition-all duration-500 group-hover:opacity-100 group-hover:grayscale-0" loading="lazy" />
+                {p.logo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={p.logo} alt={`Logo ${p.name}`} className="max-h-10 w-auto max-w-full object-contain opacity-60 grayscale transition-all duration-500 group-hover:opacity-100 group-hover:grayscale-0" loading="lazy" />
+                ) : (
+                  <span className="text-lg sm:text-xl font-black uppercase tracking-wide text-zinc-200 text-center px-2">{p.name}</span>
+                )}
               </a>
             </li>
           ))}
