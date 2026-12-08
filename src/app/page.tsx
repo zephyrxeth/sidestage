@@ -4,7 +4,7 @@ import { searchEvents, cities, genres, siteStats, upcomingEvents, topDemandEvent
 import FilterForm from "@/components/FilterForm";
 import EventCard from "@/components/EventCard";
 import Marquee from "@/components/Marquee";
-import CrimsonShaderCanvas from "@/components/CrimsonShaderCanvas";
+import TasteHero from "@/components/TasteHero";
 import { CardSwap } from "@/components/CardSwap";
 import CardsWip from "@/components/CardsWip";
 import { getLocale } from "@/lib/i18n-server";
@@ -68,38 +68,16 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
   return (
     <div>
       {/* ── HERO ── */}
-      <section className="hero-dark hero-grain hero-light-glow relative overflow-hidden" data-hero>
-        <div className="min-h-[70vh] flex flex-col justify-center relative">
-          <div className="absolute inset-0 z-0" data-hero-bg>
-            <CrimsonShaderCanvas intensity={0.78} />
-            <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(5,5,5,0.82) 0%, rgba(5,5,5,0.55) 45%, rgba(5,5,5,0.88) 100%)" }} />
-            <div className="absolute inset-x-0 bottom-0 h-32" style={{ background: "linear-gradient(to top, rgba(5,5,5,1), rgba(5,5,5,0))" }} />
-          </div>
-          <div className="relative z-10 mx-auto max-w-4xl px-4 pt-28 pb-16 text-center" data-hero-content>
-            <h1 data-reveal style={{ "--reveal-delay": "90ms" } as React.CSSProperties} className="mt-5 font-black tracking-tighter leading-[0.85]">
-              <span className="block whitespace-nowrap text-[13vw] sm:text-[5.5rem] uppercase">
-                <span className="text-zinc-100">KILL THE</span> <span className="stroke-text">SCROLL.</span>
-              </span>
-              <span className="block text-[11vw] sm:text-8xl uppercase mt-1">
-                <span className="text-zinc-100">LIVE LOUD!</span>
-              </span>
-            </h1>
-            <p data-reveal style={{ "--reveal-delay": "180ms" } as React.CSSProperties} className="mt-6 text-sm sm:text-base text-zinc-400 max-w-md mx-auto leading-relaxed">
-              {t("hero.sub")}
-            </p>
-            <p data-reveal style={{ "--reveal-delay": "260ms" } as React.CSSProperties} className="mt-5 flex justify-center gap-3 flex-wrap text-xs font-bold uppercase tracking-wide">
-              <span className="rounded-full glass px-3 py-1 text-zinc-300">{tf("hero.statEvents", { n: stats.events })}</span>
-              <span className="rounded-full glass px-3 py-1 text-zinc-300">{tf("hero.statCities", { n: stats.cities })}</span>
-              <span className="rounded-full glass px-3 py-1 text-zinc-300">{tf("hero.statArtists", { n: stats.artists })}</span>
-            </p>
+      {/* hero-dark kept: the live light-theme rules for the ticker + search input key off it */}
+      <section className="stage-hero hero-dark" data-hero>
+        <TasteHero events={stats.events} cities={stats.cities}>
             <form data-reveal style={{ "--reveal-delay": "340ms" } as React.CSSProperties} method="get" className="mt-7 max-w-2xl mx-auto glass rounded-2xl p-2 flex gap-2" aria-label={t("hero.searchAria")}>
               <input name="q" defaultValue={q} placeholder={t("hero.searchPlaceholder")} aria-label={t("hero.searchAria")} className="input !border-0 !bg-transparent flex-1" />
               <button type="submit" aria-label={t("hero.searchButton")} className="btn shrink-0 !px-3.5">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
               </button>
             </form>
-          </div>
-        </div>
+        </TasteHero>
 
         {/* diagonal glass ticker — promoter logos */}
         <div className="relative z-10 rotate-[-1.2deg] scale-105 rounded-xl py-3 glass-strong shadow-[0_8px_32px_rgba(239,68,68,0.25)] border border-red-500/40">
