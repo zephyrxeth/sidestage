@@ -62,7 +62,10 @@ html.is-scrolled header > div { box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6); back
    theme-neutral, so it outranks html.light .glass-strong and the light border override */
 html:not(.is-scrolled) header > .header-pill { background-color: transparent; border-color: transparent !important; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 /* dark theme, scrolled: dark translucent fill (ala scrollshaders) so white nav text stays readable over bright content */
-html.is-scrolled:not(.light) header > .header-pill { background-color: rgba(13, 13, 15, 0.75); }
+html.is-scrolled:not(.light) header > .header-pill { background-color: rgba(10, 10, 12, 0.85); }
+/* nav pill over the dark hero: dark fill so it never blends into the red field
+   (dark theme only - light-theme header ink is dark and would drown in it) */
+html:not(.is-scrolled):not(.light) body:has(.stage-hero) header > .header-pill { background-color: rgba(8, 8, 10, 0.62); border-color: rgba(255, 255, 255, 0.14) !important; backdrop-filter: blur(20px) saturate(140%); -webkit-backdrop-filter: blur(20px) saturate(140%); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); }
 
 /* scroll cue: gentle bob, no bounce spam */
 @keyframes cue-bob { 0%, 100% { transform: translateY(0); opacity: 0.9; } 50% { transform: translateY(5px); opacity: 0.5; } }
@@ -440,6 +443,8 @@ html.light .hero-dark input::placeholder { color: #A1A1AA; }
 }
 .hero-period { color: var(--chalk); }
 .taste-search { max-width: 640px; }
+/* hero search bar: solid dark so the red field never shines through */
+.taste-search form { background: rgba(5, 5, 5, 0.66); border-color: rgba(255, 255, 255, 0.16); backdrop-filter: blur(20px) saturate(120%); -webkit-backdrop-filter: blur(20px) saturate(120%); }
 
 /* the ticker that follows inside the section keeps its own markup */
 .stage-hero > .rotate-\[-1\.2deg\] { flex-shrink: 0; }
