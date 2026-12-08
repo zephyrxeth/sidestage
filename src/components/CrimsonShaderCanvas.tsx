@@ -79,7 +79,7 @@ void main() {
 
   vec3 cVoid = vec3(0.020, 0.016, 0.018);
   vec3 cOxblood = vec3(0.24, 0.008, 0.024);
-  vec3 cCrimson = vec3(0.761, 0.027, 0.110);
+  vec3 cCrimson = vec3(0.753, 0.125, 0.118); // footer sky red #C0201E
   vec3 cHot = vec3(1.0, 0.22, 0.16);
 
   vec3 col = lvl < 0.5 ? cVoid : (lvl < 1.5 ? cOxblood : (lvl < 2.5 ? cCrimson : cHot));
