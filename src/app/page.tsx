@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { searchEvents, cities, genres, siteStats, upcomingEvents, topDemandEvent } from "@/lib/queries";
+import { searchEvents, cities, genres, siteStats, upcomingEvents, topDemandEvent, topCities } from "@/lib/queries";
+import CitiesStage from "@/components/CitiesStage";
 import FilterForm from "@/components/FilterForm";
 import EventCard from "@/components/EventCard";
 import Marquee from "@/components/Marquee";
@@ -61,6 +62,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
   const stats = siteStats();
   const upcoming = upcomingEvents(5);
   const demand = topDemandEvent();
+  const stageCities = topCities(4);
   const locale = getLocale();
   const t = (key: DictKey) => tr(locale, key);
   const tf = (key: DictKey, vars: Record<string, string | number>) => trf(locale, key, vars);
@@ -105,7 +107,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
 
       {/* ── lineup marquee ── */}
       <div className="border-b border-zinc-800 bg-[#050505] py-4" id="lineup">
-        <Marquee duration="200s">
+        <Marquee duration="320s">
           {["★", ...events.map(e => (e.artists || e.title).toUpperCase()), ...CURATED_TICKER].flatMap((label, i) => (
             <span key={i} className="text-base sm:text-lg font-extrabold whitespace-nowrap">
               <span className={label === "★" ? "text-red-500" : "text-zinc-600 hover:text-red-300 transition-colors"}>{label}</span>
@@ -113,6 +115,28 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
             </span>
           ))}
         </Marquee>
+      </div>
+
+      {/* ── demand signal moment ── */}
+      <div data-reveal="scale" className="px-4 py-14 text-center">
+        {demand && demand.interest > 0 ? (
+          <>
+            <p className="text-[11px] uppercase tracking-[0.4em] text-red-400/80 font-bold">{t("demand.eyebrow")}</p>
+            <p className="text-4xl sm:text-7xl font-black tracking-tighter uppercase leading-[1.05] max-w-4xl mx-auto mt-6">
+              <span className="text-red-400">{demand.interest}</span> {t("demand.want")}{" "}
+              <Link href={`/event/${demand.event.slug}`} className="shine">{demand.event.title}</Link>
+              {" "}{t("demand.at")} {demand.event.venue_name || demand.event.venue_text || demand.event.city}.
+            </p>
+            <Link href={`/event/${demand.event.slug}`} className="btn inline-block mt-8">{t("demand.cta")}</Link>
+          </>
+        ) : (
+          <>
+            <p className="text-4xl sm:text-7xl font-black tracking-tighter uppercase leading-[1.05] max-w-4xl mx-auto">
+              {t("demand.firstA")} <span className="text-red-400">{t("demand.firstB")}</span>
+            </p>
+            <Link href="/request" className="btn inline-block mt-8">{t("demand.requestCta")}</Link>
+          </>
+        )}
       </div>
 
       {/* ── agenda: poster grid ── */}
@@ -192,27 +216,8 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
         </div>
       </div>
 
-      {/* ── demand signal moment ── */}
-      <div data-reveal="scale" className="px-4 py-14 text-center">
-        {demand && demand.interest > 0 ? (
-          <>
-            <p className="text-[11px] uppercase tracking-[0.4em] text-red-400/80 font-bold">{t("demand.eyebrow")}</p>
-            <p className="text-4xl sm:text-7xl font-black tracking-tighter uppercase leading-[1.05] max-w-4xl mx-auto mt-6">
-              <span className="text-red-400">{demand.interest}</span> {t("demand.want")}{" "}
-              <Link href={`/event/${demand.event.slug}`} className="shine">{demand.event.title}</Link>
-              {" "}{t("demand.at")} {demand.event.venue_name || demand.event.venue_text || demand.event.city}.
-            </p>
-            <Link href={`/event/${demand.event.slug}`} className="btn inline-block mt-8">{t("demand.cta")}</Link>
-          </>
-        ) : (
-          <>
-            <p className="text-4xl sm:text-7xl font-black tracking-tighter uppercase leading-[1.05] max-w-4xl mx-auto">
-              {t("demand.firstA")} <span className="text-red-400">{t("demand.firstB")}</span>
-            </p>
-            <Link href="/request" className="btn inline-block mt-8">{t("demand.requestCta")}</Link>
-          </>
-        )}
-      </div>
+      {/* ── cities stage: cities ranked by public events (live data) ── */}
+      <CitiesStage cities={stageCities} total={stats.cities} />
 
       {/* ── tumpukan kartu: komponen Card swap (Bencho, MIT) ── */}
       <CardsWip>

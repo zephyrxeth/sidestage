@@ -70,7 +70,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <nav aria-label={t("footer.community")}>
                   <p className="text-sm font-bold uppercase tracking-[0.15em] text-zinc-950 mb-6">{t("footer.community")}</p>
                   <ul className="space-y-5">
-                    {[[t("footer.requestArtist"),"/request"],[t("footer.submitEvent"),"/submit"],["Make a List","/struk"],[t("footer.login"),"/login"]].map(([l,h]) => (
+                    {[[t("footer.requestArtist"),"/request"],[t("footer.submitEvent"),"/submit"],["Make a List","/struk"],["Zine","/zine"],[t("footer.login"),"/login"]].map(([l,h]) => (
                       <li key={l}><Link href={h} className="text-[12px] font-bold uppercase tracking-[0.12em] text-zinc-900/80 hover:text-black transition-colors">{l}</Link></li>
                     ))}
                   </ul>

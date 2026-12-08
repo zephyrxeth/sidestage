@@ -86,6 +86,26 @@ export function upcomingEvents(limit = 5) {
   return searchEvents({ from: "now", limit });
 }
 
+/** public-listing filter — the same one searchEvents applies when no status is given */
+const PUBLIC_STATUS = "e.status IN ('verified','updated')";
+
+export type TopCity = { name: string; count: number; poster: string | null; slug: string | null };
+
+/** Cities ranked by their number of publicly visible events, each with its most recent public
+ *  event (latest starts_at; events with a poster preferred) for the poster + link. */
+export function topCities(limit = 4): TopCity[] {
+  return db.prepare(
+    `SELECT c.name AS name, COUNT(*) AS count,
+       (SELECT e2.poster_path FROM events e2 WHERE e2.city_id = c.id AND ${PUBLIC_STATUS.replace(/\be\./g, "e2.")}
+          ORDER BY (e2.poster_path IS NULL), e2.starts_at DESC LIMIT 1) AS poster,
+       (SELECT e2.slug FROM events e2 WHERE e2.city_id = c.id AND ${PUBLIC_STATUS.replace(/\be\./g, "e2.")}
+          ORDER BY (e2.poster_path IS NULL), e2.starts_at DESC LIMIT 1) AS slug
+     FROM events e JOIN cities c ON c.id = e.city_id
+     WHERE ${PUBLIC_STATUS}
+     GROUP BY c.id ORDER BY count DESC, c.name ASC LIMIT ?`
+  ).all(limit) as TopCity[];
+}
+
 export function cities() { return db.prepare("SELECT id, name, region FROM cities ORDER BY name").all() as {id:number;name:string;region:string}[]; }
 export function genres() { return db.prepare("SELECT id, name FROM genres ORDER BY name").all() as {id:number;name:string}[]; }
 
