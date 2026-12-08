@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { searchEvents, cities, genres, siteStats, upcomingEvents, topDemandEvent, topCities } from "@/lib/queries";
+import { searchEvents, cities, genres, siteStats, upcomingEvents, topCities } from "@/lib/queries";
 import CitiesStage from "@/components/CitiesStage";
 import FilterForm from "@/components/FilterForm";
 import EventCard from "@/components/EventCard";
@@ -61,7 +61,6 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
   const events = searchEvents({ q, city, genre, type, from, to });
   const stats = siteStats();
   const upcoming = upcomingEvents(5);
-  const demand = topDemandEvent();
   const stageCities = topCities(4);
   const locale = getLocale();
   const t = (key: DictKey) => tr(locale, key);
@@ -115,28 +114,6 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
             </span>
           ))}
         </Marquee>
-      </div>
-
-      {/* ── demand signal moment ── */}
-      <div data-reveal="scale" className="px-4 py-14 text-center">
-        {demand && demand.interest > 0 ? (
-          <>
-            <p className="text-[11px] uppercase tracking-[0.4em] text-red-400/80 font-bold">{t("demand.eyebrow")}</p>
-            <p className="text-4xl sm:text-7xl font-black tracking-tighter uppercase leading-[1.05] max-w-4xl mx-auto mt-6">
-              <span className="text-red-400">{demand.interest}</span> {t("demand.want")}{" "}
-              <Link href={`/event/${demand.event.slug}`} className="shine">{demand.event.title}</Link>
-              {" "}{t("demand.at")} {demand.event.venue_name || demand.event.venue_text || demand.event.city}.
-            </p>
-            <Link href={`/event/${demand.event.slug}`} className="btn inline-block mt-8">{t("demand.cta")}</Link>
-          </>
-        ) : (
-          <>
-            <p className="text-4xl sm:text-7xl font-black tracking-tighter uppercase leading-[1.05] max-w-4xl mx-auto">
-              {t("demand.firstA")} <span className="text-red-400">{t("demand.firstB")}</span>
-            </p>
-            <Link href="/request" className="btn inline-block mt-8">{t("demand.requestCta")}</Link>
-          </>
-        )}
       </div>
 
       {/* ── agenda: poster grid ── */}
