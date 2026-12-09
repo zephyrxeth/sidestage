@@ -48,7 +48,7 @@ export default function AuthForm({ mode, nextPath }: { mode: "login" | "register
         <label className="block text-sm"><span className="text-muted text-xs">{t("auth.password")} {mode === "register" && t("auth.passwordHint")}</span>
           <span className="relative block">
             <input autoComplete={mode === "login" ? "current-password" : "new-password"} className={`input mt-1 pr-12 ${fieldErr.pw ? "!border-red-500" : ""}`} type={showPw ? "text" : "password"} value={pw} onChange={e => setPw(e.target.value)} required minLength={mode === "register" ? 8 : 1} aria-invalid={!!fieldErr.pw} />
-            <button type="button" onClick={() => setShowPw(s => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold uppercase text-muted hover:text-red-400" aria-label={showPw ? t("auth.hideAria") : t("auth.showAria")}>{showPw ? t("auth.hide") : t("auth.show")}</button>
+            <button type="button" onClick={() => setShowPw(s => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 max-md:min-h-[40px] text-xs font-bold uppercase text-muted hover:text-red-400" aria-label={showPw ? t("auth.hideAria") : t("auth.showAria")}>{showPw ? t("auth.hide") : t("auth.show")}</button>
           </span>
           {fieldErr.pw && <span className="text-xs text-red-500 mt-1 block">{fieldErr.pw}</span>}</label>
         {msg && <p className="text-sm text-red-600">{msg}</p>}
@@ -56,8 +56,8 @@ export default function AuthForm({ mode, nextPath }: { mode: "login" | "register
       </form>
       <p className="text-sm text-muted text-center">
         {mode === "login"
-          ? <>{t("auth.noAccount")} <a className="text-accent underline" href={`/register${nextQuery}`}>{t("auth.signUpLink")}</a></>
-          : <>{t("auth.haveAccount")} <a className="text-accent underline" href={`/login${nextQuery}`}>{t("auth.logInLink")}</a></>}
+          ? <>{t("auth.noAccount")} <a className="max-md:inline-flex max-md:items-center max-md:min-h-[40px] text-accent underline" href={`/register${nextQuery}`}>{t("auth.signUpLink")}</a></>
+          : <>{t("auth.haveAccount")} <a className="max-md:inline-flex max-md:items-center max-md:min-h-[40px] text-accent underline" href={`/login${nextQuery}`}>{t("auth.logInLink")}</a></>}
       </p>
     </div>
   );

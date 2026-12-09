@@ -22,7 +22,7 @@ export default function ReportDialog({ eventId }: { eventId: number }) {
     if (r.ok) setDone(true); else setError((await r.json().catch(() => ({}))).error || t("report.fail"));
   }
 
-  if (!open) return <button className="text-sm text-muted underline" onClick={() => setOpen(true)}>{t("report.open")}</button>;
+  if (!open) return <button className="max-md:min-h-[40px] text-sm text-muted underline" onClick={() => setOpen(true)}>{t("report.open")}</button>;
   return (
     <div className="rounded-xl border border-line bg-zinc-900 p-4">
       <h2 className="text-sm font-bold mb-2">{t("report.title")}</h2>

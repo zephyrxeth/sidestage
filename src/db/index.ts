@@ -18,14 +18,48 @@ export const db = process.env.TURSO_DATABASE_URL
   ? new Database(process.env.TURSO_DATABASE_URL, { authToken: process.env.TURSO_AUTH_TOKEN } as any)
   : new Database(localPath);
 
-if (!process.env.TURSO_DATABASE_URL && typeof (db as any).pragma === "function") (db as any).pragma("journal_mode = WAL");
+/**
+ * Local-file init must tolerate many processes opening the same file at once —
+ * `next build` collects page data in parallel workers, each importing this module.
+ * Before: no busy timeout + every process switching to WAL and writing the schema
+ * unguarded → SQLITE_BUSY / SQLITE_BUSY_RECOVERY and a failed build.
+ * Now: (1) busy timeout so lock waits queue instead of failing; (2) switch to WAL
+ * only when the file isn't WAL yet, retrying briefly — SQLite returns BUSY for that
+ * switch without calling the busy handler while other connections are open;
+ * (3) schema (idempotent CREATE … IF NOT EXISTS) runs in one BEGIN IMMEDIATE
+ * transaction, so writers take the lock up front and serialise via the timeout.
+ */
+const isLocal = !process.env.TURSO_DATABASE_URL && typeof (db as any).pragma === "function";
+const isBusy = (e: any) => String(e?.code || "").startsWith("SQLITE_BUSY");
+const sleepSync = (ms: number) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
+if (isLocal) {
+  (db as any).pragma("busy_timeout = 5000");
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const mode = (db.prepare("PRAGMA journal_mode").get() as { journal_mode?: string } | undefined)?.journal_mode;
+      if (String(mode).toLowerCase() !== "wal") (db as any).pragma("journal_mode = WAL");
+      break;
+    } catch (e) {
+      if (!isBusy(e) || attempt >= 100) throw e;
+      sleepSync(25 + Math.floor(Math.random() * 50));
+    }
+  }
+}
 
 export function migrate() {
+  const schema = fs.readFileSync(path.join(process.cwd(), "src", "db", "schema.sql"), "utf8");
+  if (!isLocal) {
+    try { db.exec(schema); } catch (e: any) { if (!String(e?.message).includes("already exists")) throw e; }
+    return;
+  }
+  db.exec("BEGIN IMMEDIATE");
   try {
-    const schema = fs.readFileSync(path.join(process.cwd(), "src", "db", "schema.sql"), "utf8");
     db.exec(schema);
-  } catch (e: any) {
-    if (!String(e?.message).includes("already exists")) throw e;
+    db.exec("COMMIT");
+  } catch (e) {
+    db.exec("ROLLBACK");
+    throw e;
   }
 }
 migrate();

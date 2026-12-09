@@ -16,7 +16,7 @@ export default function LogoLink() {
     <a
       href="/"
       aria-label={t("nav.homeAria")}
-      className="flex items-center"
+      className="flex items-center max-md:min-h-[44px]"
       onClick={(e) => {
         e.preventDefault();
         if (window.location.pathname === "/") {

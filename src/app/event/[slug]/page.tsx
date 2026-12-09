@@ -97,7 +97,7 @@ export default async function EventPage({ params }: { params: Params }) {
         {artists.length > 0 && (
           <div>
             <p className="text-muted text-xs mb-1">{t("event.lineup")}</p>
-            <p className="text-sm font-semibold">{artists.map((a, i) => <span key={a.slug}>{i > 0 && ", "}<Link className="hover:text-accent" href={`/request?artist=${a.slug}`}>{a.name}</Link></span>)}</p>
+            <p className="text-sm font-semibold">{artists.map((a, i) => <span key={a.slug}>{i > 0 && ", "}<Link className="max-md:inline-flex max-md:items-center max-md:min-h-[40px] hover:text-accent" href={`/request?artist=${a.slug}`}>{a.name}</Link></span>)}</p>
           </div>
         )}
         <p className="text-sm text-muted leading-relaxed">{e.description}</p>

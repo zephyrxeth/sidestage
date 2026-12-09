@@ -81,13 +81,13 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
         </TasteHero>
 
         {/* diagonal glass ticker — promoter logos */}
-        <div className="relative z-10 rotate-[-1.2deg] scale-105 rounded-xl py-3 glass-strong shadow-[0_8px_32px_rgba(239,68,68,0.25)] border border-red-500/40">
+        <div className="relative z-10 rotate-[-1.2deg] scale-105 rounded-xl py-3 max-md:py-1 glass-strong shadow-[0_8px_32px_rgba(239,68,68,0.25)] border border-red-500/40">
           <Marquee duration="170s">
             {[0, 1].map(rep => (
               <span key={rep} className="flex items-center gap-10 whitespace-nowrap pr-10" aria-hidden={rep === 1}>
                 {PROMOTERS.map((p, i) => (
                   <span key={i} className="flex items-center gap-10">
-                    <a href={p.url} target="_blank" rel="noopener noreferrer" title={tf("ticker.openSite", { name: p.name })} aria-label={p.name}>
+                    <a href={p.url} target="_blank" rel="noopener noreferrer" title={tf("ticker.openSite", { name: p.name })} aria-label={p.name} className="max-md:inline-flex max-md:items-center max-md:min-h-[40px]">
                       {p.logo ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={p.logo} alt={p.name} className="h-5 sm:h-6 w-auto object-contain opacity-80 hover:opacity-100 hover:scale-110 transition-all" loading="lazy" />
@@ -175,22 +175,21 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
         </ol>
 
         {/* ── trust: our promise ── */}
-        <div data-reveal className="mt-12">
-          <h3 className="text-xl sm:text-2xl font-black uppercase tracking-tight">{t("trust.promiseTitle")}</h3>
-          <p className="text-sm text-muted mt-1">{t("trust.promiseSub")}</p>
-        </div>
-        <div className="grid sm:grid-cols-3 gap-6 mt-6">
+        <h3 data-reveal className="mt-12 text-3xl sm:text-5xl font-black uppercase tracking-tight">{t("trust.promiseTitle")}</h3>
+        <p data-reveal style={{ "--reveal-delay": "90ms" } as React.CSSProperties} className="text-sm text-muted mb-6 mt-2">{t("trust.promiseSub")}</p>
+        <ol className="grid sm:grid-cols-3 gap-3">
           {[
-            { t: t("trust.sourcesTitle"), d: t("trust.sourcesBody") },
-            { t: t("trust.moderatedTitle"), d: t("trust.moderatedBody") },
-            { t: t("trust.noTicketsTitle"), d: t("trust.noTicketsBody") },
-          ].map((x, i) => (
-            <div key={x.t} data-reveal style={{ "--reveal-delay": `${i * 100}ms` } as React.CSSProperties}>
-              <h3 className="font-black text-xl uppercase tracking-tight">{x.t}</h3>
-              <p className="text-sm text-muted mt-1.5 leading-relaxed">{x.d}</p>
-            </div>
+            { n: "01", t: t("trust.sourcesTitle"), d: t("trust.sourcesBody") },
+            { n: "02", t: t("trust.moderatedTitle"), d: t("trust.moderatedBody") },
+            { n: "03", t: t("trust.noTicketsTitle"), d: t("trust.noTicketsBody") },
+          ].map((s, i) => (
+            <li key={s.n} data-reveal style={{ "--reveal-delay": `${i * 100}ms` } as React.CSSProperties} className="group card p-5">
+              <p className="text-red-400 font-black text-3xl">{s.n}</p>
+              <p className="font-bold mt-2 uppercase tracking-wide text-sm">{s.t}</p>
+              <p className="text-sm text-muted mt-1.5 leading-relaxed">{s.d}</p>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
 
       {/* ── cities stage: cities ranked by public events (live data) ── */}
@@ -208,8 +207,11 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
               {t("home.cardsPara")}
             </p>
           </div>
-          <div data-reveal style={{ "--reveal-delay": "120ms" } as React.CSSProperties} className="flex justify-center">
-            <div className="scale-[0.68] sm:scale-90 lg:scale-100">
+          <div data-reveal style={{ "--reveal-delay": "120ms" } as React.CSSProperties} className="flex justify-center max-sm:min-w-0 max-sm:overflow-hidden">
+            {/* <640px: the 480×460 stage is drawn at 0.68 but its layout box stays 480×460 —
+                the parent clips that box to the column and the negative margin trims the
+                (460 − 0.68·460)/2 ≈ 74px of empty height above and below */}
+            <div className="scale-[0.68] sm:scale-90 lg:scale-100 max-sm:-my-[74px]">
               <CardSwap auto every={6} />
             </div>
           </div>
