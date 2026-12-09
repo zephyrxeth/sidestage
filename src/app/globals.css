@@ -479,228 +479,120 @@ html.light .hero-dark input::placeholder { color: #A1A1AA; }
   .taste-container { width: calc(100% - 24px); }
 }
 
-/* ── CitiesStage (after the experiment's CityExplorer) ───────────────────
-   Dark stage in both themes (own background + explicit colours), live
-   palette, Geist black uppercase for the big type. */
-.cities-stage {
-  --void: #050505;
-  --crimson: #C2071C;
-  --scarlet: #E0071F;
-  --chalk: #F5F5F4;
-  --ash: #A1A1AA;
-  --line: rgba(245, 245, 244, 0.14);
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  color: var(--chalk);
-  background:
-    radial-gradient(circle at 82% 42%, rgba(194, 7, 28, 0.24) 0%, transparent 56%),
-    linear-gradient(180deg, #090405 0%, #050505 100%);
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  padding: 72px 0 80px;
-}
-.cities-stage-inner { width: calc(100% - 64px); max-width: 1360px; margin: 0 auto; }
-.cities-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 32px;
-  margin-bottom: 44px;
-}
-.cities-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 1.2px;
-  color: var(--scarlet);
-}
-.cities-dot { width: 7px; height: 7px; background: var(--scarlet); box-shadow: 0 0 10px var(--crimson); }
-.cities-title {
-  margin-top: 18px;
-  font-weight: 900;
-  font-size: clamp(48px, 6.4vw, 96px);
-  line-height: 0.92;
-  letter-spacing: -0.045em;
-  text-transform: uppercase;
-  color: var(--chalk);
-}
-.cities-title > span { display: block; }
-.cities-title-b { color: var(--crimson); }
-.cities-head-right {
-  display: flex;
-  align-items: flex-end;
-  gap: 28px;
-  flex-shrink: 0;
-}
-.cities-total { display: flex; flex-direction: column; align-items: flex-end; line-height: 1; }
-.cities-total > strong {
-  font-weight: 900;
-  font-size: clamp(72px, 9vw, 140px);
-  letter-spacing: -0.05em;
-  color: var(--crimson);
-}
-.cities-total > span {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 1.4px;
-  color: var(--ash);
-  margin-top: 6px;
-}
-.cities-lede { max-width: 220px; font-size: 13.5px; line-height: 1.7; color: var(--ash); }
-
-.cities-body {
-  display: grid;
-  grid-template-columns: 1.12fr 0.88fr;
-  align-items: center;
-  gap: 64px;
-}
-.cities-list { min-width: 0; }
+/* ── CitiesStage — native SideStage style ─────────────────────────────────
+   Sits on the page background and follows the theme like the neighbouring
+   sections; shell, eyebrow, heading (.stroke-text), stat, lede and the poster
+   panel (.card) are Tailwind/site classes in CitiesStage.tsx. This block keeps
+   only what needs real CSS: the row grid + active state, theme-aware
+   separators, the photo overlay and the swap fade. */
 .cities-row {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) auto 30px;
+  grid-template-columns: 40px minmax(0, 1fr) auto 28px;
   gap: 16px;
   align-items: center;
   width: 100%;
+  min-height: 76px;
+  padding: 12px 14px;
   text-align: left;
-  color: var(--chalk);
+  color: inherit;
   background: transparent;
-  border-bottom: 1px solid var(--line);
-  padding: 16px 14px;
-  min-height: 96px;
-  transition: background 0.2s, color 0.2s;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 12px;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }
-.cities-row-index { font-family: var(--mono); font-size: 10px; color: var(--ash); }
+html.light .cities-row { border-bottom-color: rgba(22, 22, 22, 0.10); }
+.cities-row-label { color: #a1a1aa; white-space: nowrap; }
+html.light .cities-row-label { color: #6B6B66; }
 .cities-row-name {
   font-weight: 900;
-  font-size: clamp(36px, 4.4vw, 64px);
-  line-height: 1;
-  letter-spacing: -0.04em;
+  font-size: clamp(28px, 3.6vw, 52px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
   text-transform: uppercase;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.cities-row-count {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: var(--ash);
-  white-space: nowrap;
-}
-.cities-row-arrow { display: flex; justify-content: flex-end; color: var(--ash); }
-.cities-row.is-active { background: var(--crimson); border-bottom-color: var(--crimson); }
-.cities-row.is-active .cities-row-index,
-.cities-row.is-active .cities-row-count,
-.cities-row.is-active .cities-row-arrow { color: var(--chalk); }
-.cities-row:focus-visible { outline: 2px solid var(--chalk); outline-offset: -2px; }
+.cities-row-arrow { display: flex; justify-content: flex-end; color: #a1a1aa; }
+html.light .cities-row-arrow { color: #6B6B66; }
+.cities-row.is-active,
+html.light .cities-row.is-active { background: #C2071C; border-bottom-color: #C2071C; color: #fff; }
+.cities-row.is-active .cities-row-label,
+html.light .cities-row.is-active .cities-row-label { color: rgba(255, 255, 255, 0.8); }
+.cities-row.is-active .cities-row-arrow,
+html.light .cities-row.is-active .cities-row-arrow { color: #fff; }
+.cities-row:focus-visible { outline: 2px solid rgb(248 113 113 / 0.9); outline-offset: 2px; }
 .cities-all {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 15px;
-  padding: 20px 14px 0;
-  font-family: var(--mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  color: var(--chalk);
+  gap: 16px;
+  min-height: 44px;
+  padding: 16px 14px 0;
+  color: inherit;
   transition: color 0.2s;
 }
-.cities-all > svg { color: var(--scarlet); }
-.cities-all:hover { color: var(--scarlet); }
+.cities-all > svg { color: #ef4444; }
+.cities-all:hover { color: #ef4444; }
+html.light .cities-all > svg, html.light .cities-all:hover { color: #C2071C; }
 
-.cities-card {
-  display: block;
-  min-width: 0;
-  padding: 14px;
-  background: #0c0708;
-  border: 1px solid var(--crimson);
-  transform: rotate(1.5deg);
-  box-shadow: 10px 10px 0 rgba(194, 7, 28, 0.3);
-  color: var(--chalk);
-  transition: transform 0.3s cubic-bezier(0.19, 1, 0.22, 1), box-shadow 0.3s;
-}
-.cities-card:hover { transform: rotate(0.5deg) translate(-2px, -2px); box-shadow: 13px 13px 0 rgba(194, 7, 28, 0.38); }
+/* poster panel: .card glass (rounded-2xl, theme bg/border) with a tighter pad */
+.cities-card { min-width: 0; padding: 12px; }
 .cities-card-photo {
   position: relative;
   display: block;
   height: 340px;
   overflow: hidden;
-  background: var(--void);
+  border-radius: 0.875rem;
+  background: #18181b;
 }
 .cities-card-photo > img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: grayscale(1) contrast(1.35) brightness(0.72);
   animation: citiesFade 0.5s ease both;
+}
+/* bottom scrim so the white city name stays legible on any poster */
+.cities-card-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0) 55%);
+  pointer-events: none;
 }
 .cities-card-name {
   position: absolute;
-  left: 18px;
-  right: 18px;
-  bottom: 14px;
+  z-index: 1;
+  left: 16px;
+  right: 16px;
+  bottom: 12px;
   font-weight: 900;
-  font-size: clamp(44px, 5vw, 76px);
-  line-height: 0.95;
-  letter-spacing: -0.045em;
+  font-size: clamp(36px, 4vw, 60px);
+  line-height: 1;
+  letter-spacing: -0.03em;
   text-transform: uppercase;
-  color: var(--chalk);
+  color: #fff;
   overflow-wrap: anywhere;
   animation: citiesFade 0.5s ease both;
-}
-.cities-card-foot {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding-top: 14px;
-  font-size: 13px;
-  line-height: 1.55;
-}
-.cities-card-blurb { color: var(--chalk); }
-.cities-card-hint {
-  flex-shrink: 0;
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: var(--scarlet);
 }
 @keyframes citiesFade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .cities-card-photo > img, .cities-card-name { animation: none; }
 }
-@media (max-width: 1000px) {
-  .cities-stage-inner { width: calc(100% - 48px); }
-  .cities-head { flex-direction: column; align-items: flex-start; }
-  .cities-head-right { width: 100%; justify-content: space-between; }
-  .cities-total { align-items: flex-start; }
-  .cities-body { grid-template-columns: 1fr; gap: 44px; }
+@media (max-width: 1023px) {
   .cities-card { max-width: 560px; width: 100%; margin: 0 auto; }
 }
 @media (max-width: 640px) {
-  .cities-stage { padding: 52px 0 60px; }
-  .cities-stage-inner { width: calc(100% - 32px); }
-  .cities-head-right { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .cities-row { grid-template-columns: 26px minmax(0, 1fr) auto 20px; gap: 10px; padding: 12px 8px; min-height: 72px; }
-  .cities-row-name { font-size: clamp(28px, 9vw, 40px); }
-  .cities-row-count { font-size: 9.5px; }
+  .cities-row { grid-template-columns: 26px minmax(0, 1fr) auto 20px; gap: 10px; padding: 10px 8px; min-height: 64px; }
+  .cities-row-count { font-size: 11px; }
   .cities-card-photo { height: 240px; }
-  .cities-card { transform: rotate(1deg); }
-  .cities-all { min-height: 44px; }
 }
 /* narrow phones: name + count + arrow stay on one row (a 10-letter name like
-   YOGYAKARTA fits at 360px) */
+   YOGYAKARTA fits at 360px); rows stay ≥40px tap targets */
 @media (max-width: 420px) {
-  .cities-row { grid-template-columns: 22px minmax(0, 1fr) auto 18px; gap: 8px; padding: 12px 6px; }
+  .cities-row { grid-template-columns: 22px minmax(0, 1fr) auto 18px; gap: 8px; padding: 10px 6px; }
   .cities-row-name { font-size: clamp(22px, 7vw, 32px); }
-  .cities-row-count { font-size: 9px; letter-spacing: 0.4px; }
+  .cities-row-label { font-size: 10px; letter-spacing: 0.06em; }
 }
 
 /* ── Zine (/zine, /zine/[slug]) — after the experiment's FieldNotes ─────
