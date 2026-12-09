@@ -693,6 +693,14 @@ html.light .hero-dark input::placeholder { color: #A1A1AA; }
   .cities-row-count { font-size: 9.5px; }
   .cities-card-photo { height: 240px; }
   .cities-card { transform: rotate(1deg); }
+  .cities-all { min-height: 44px; }
+}
+/* narrow phones: name + count + arrow stay on one row (a 10-letter name like
+   YOGYAKARTA fits at 360px) */
+@media (max-width: 420px) {
+  .cities-row { grid-template-columns: 22px minmax(0, 1fr) auto 18px; gap: 8px; padding: 12px 6px; }
+  .cities-row-name { font-size: clamp(22px, 7vw, 32px); }
+  .cities-row-count { font-size: 9px; letter-spacing: 0.4px; }
 }
 
 /* ── Zine (/zine, /zine/[slug]) — after the experiment's FieldNotes ─────
@@ -843,6 +851,9 @@ html.light .hero-dark input::placeholder { color: #A1A1AA; }
   .zine-inner { width: calc(100% - 48px); }
   .zine-head { flex-direction: column; align-items: flex-start; gap: 20px; }
   .zine-cards { grid-template-columns: 1fr; }
+}
+@media (max-width: 767px) {
+  .zine-back { min-height: 40px; align-items: center; }
 }
 @media (max-width: 640px) {
   .zine { padding: 36px 0 72px; }
