@@ -31,10 +31,16 @@ const STEP_Y = 34;
 const STEP_Z = 90;
 type Card = { id: string; title: string; src: string };
 const CARDS: Card[] = [
+  { id: "lily-noir", title: "Lili Hitam", src: "/brand/lily-noir.jpg" },
   { id: "joyland", title: "Joyland Sessions", src: "/uploads/12-1795722368.jpg" },
+  { id: "lily-poster", title: "Spider Lily", src: "/brand/lily-poster.jpg" },
   { id: "lili", title: "Lili Merah", src: "/hero-bg.jpg" },
+  { id: "rumah", title: "Rumah Merah", src: "/brand/footer-house-red.jpg" },
+  { id: "raven", title: "Sang Gagak", src: "/brand/card-raven.jpg" },
   { id: "panggung", title: "Lili Panggung", src: "/brand/footer-lily-hd.jpg" },
+  { id: "crowd", title: "Depan Panggung", src: "/brand/card-crowd.jpg" },
   { id: "kertas", title: "Tekstur Kertas", src: "/brand/paper-texture.png" },
+  { id: "cassette", title: "Side B", src: "/brand/card-cassette.jpg" },
 ];
 const slot = (k: number) =>
   `translate3d(${k * STEP_X}px, ${-k * STEP_Y}px, ${-k * STEP_Z}px) skewY(6deg)`;
