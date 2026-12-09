@@ -52,8 +52,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/footer-house-red.jpg" alt="" className="h-full w-full object-cover object-bottom" />
           </div>
-          {/* mobile only: cream scrim so the dark-ink links stay readable over the dark house silhouette */}
-          <div aria-hidden="true" className="absolute inset-0 md:hidden" style={{ background: "linear-gradient(to bottom, rgba(243,217,200,0) 32%, rgba(243,217,200,0.85) 60%, rgba(243,217,200,0.92) 100%)" }} />
           <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-8 pt-28 pb-16 min-h-[100vh] sm:min-h-[105vh]">
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-10">
               <div>
