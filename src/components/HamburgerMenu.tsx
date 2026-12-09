@@ -11,7 +11,7 @@ export const MENU_ITEMS = [
   { href: "/request", en: "Request Artist", id: "Minta Artis", icon: "☆" },
   { href: "/submit", en: "Submit Event", id: "Kirim Acara", icon: "✚" },
   { href: "/account", en: "Account", id: "Akun", icon: "◉" },
-  { href: "/struk", en: "Make a List", id: "Make a List", icon: "▤" },
+  { href: "/receipt", en: "Make a List", id: "Make a List", icon: "▤" },
 ];
 
 export default function HamburgerMenu({ direction = "up", align = "center", size = "md" }: { direction?: "up" | "down"; align?: "center" | "right"; size?: "md" | "sm" }) {
