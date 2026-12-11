@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
+import * as crypto from "crypto";
 import { db, slugify } from "@/db";
-import { hashPassword, verifyPassword, createSession, getUser, sessionCookie, clearCookie, invalidateSession, AuthError } from "@/lib/auth";
+import { hashPassword, verifyPassword, createSession, getUser, sessionCookie, clearCookie, invalidateSession, AuthError, getSecret } from "@/lib/auth";
 
 function clientIp(req: Request): string {
   return (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "local";
@@ -68,4 +69,74 @@ export function rateLimit(key: string, max: number, windowSec: number): boolean 
     // DB hiccup — fail open on reads, but never on auth endpoints in practice
     return true;
   }
+}
+
+/* ---------- password reset (signed token, single-use) ---------- */
+
+function resetToken(userId: number, passwordHash: string): string {
+  const payload = Buffer.from(JSON.stringify({
+    uid: userId,
+    exp: Date.now() + 60 * 60 * 1000,
+    pwv: crypto.createHash("sha256").update(passwordHash).digest("hex").slice(0, 16),
+  })).toString("base64url");
+  const sig = crypto.createHmac("sha256", getSecret()).update(payload).digest("base64url");
+  return `${payload}.${sig}`;
+}
+
+export async function resetRequestHandler(req: Request) {
+  if (!rateLimit(`reset:${clientIp(req)}`, 3, 3600))
+    return NextResponse.json({ error: "Too many reset requests. Try again later." }, { status: 429 });
+  const body = await req.json().catch(() => ({}));
+  const email = String((body as any).email || "").trim();
+  const row = email
+    ? (db.prepare("SELECT id, password_hash FROM users WHERE lower(email)=lower(?)").get(email) as any)
+    : null;
+  // Always answer ok — never reveal whether the email has an account.
+  if (row && process.env.RESEND_API_KEY) {
+    const link = `https://sidestage.my.id/reset?token=${resetToken(row.id, row.password_hash)}`;
+    try {
+      await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: "SIDESTAGE <letters@sidestage.my.id>",
+          to: [email],
+          subject: "Reset your SIDESTAGE password",
+          text: `Someone asked to reset the password for this SIDESTAGE account.\n\nSet a new password here (link works for 1 hour):\n${link}\n\nIf this wasn't you, ignore this email — your password stays the same.`,
+        }),
+      });
+    } catch {}
+  }
+  return NextResponse.json({ ok: true });
+}
+
+export async function resetConfirmHandler(req: Request) {
+  if (!rateLimit(`reset-confirm:${clientIp(req)}`, 10, 3600))
+    return NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429 });
+  const body = await req.json().catch(() => ({}));
+  const { token, password } = body as any;
+  if (!token || !password || password.length < 8)
+    return NextResponse.json({ error: "token and password (min 8 chars) required" }, { status: 400 });
+  const [payload, sig] = String(token).split(".");
+  const expected = crypto.createHmac("sha256", getSecret()).update(payload || "").digest("base64url");
+  if (!payload || !sig || sig.length !== expected.length ||
+      !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected)))
+    return NextResponse.json({ error: "Invalid or expired reset link" }, { status: 400 });
+  let data: any;
+  try { data = JSON.parse(Buffer.from(payload, "base64url").toString()); }
+  catch { return NextResponse.json({ error: "Invalid or expired reset link" }, { status: 400 }); }
+  if (!data.uid || !data.exp || data.exp < Date.now())
+    return NextResponse.json({ error: "Invalid or expired reset link" }, { status: 400 });
+  const row = db.prepare("SELECT id, password_hash FROM users WHERE id=?").get(data.uid) as any;
+  const pwv = row
+    ? crypto.createHash("sha256").update(row.password_hash).digest("hex").slice(0, 16)
+    : "";
+  if (!row || pwv !== data.pwv)
+    return NextResponse.json({ error: "Invalid or expired reset link" }, { status: 400 });
+  db.prepare("UPDATE users SET password_hash=? WHERE id=?").run(hashPassword(password), row.id);
+  db.prepare("DELETE FROM sessions WHERE user_id=?").run(row.id);
+  return NextResponse.json({ ok: true });
 }

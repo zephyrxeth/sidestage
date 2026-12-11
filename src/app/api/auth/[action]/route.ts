@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { registerHandler, loginHandler, logoutHandler, meHandler } from "@/lib/api";
+import { registerHandler, loginHandler, logoutHandler, meHandler, resetRequestHandler, resetConfirmHandler } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
@@ -8,6 +8,8 @@ export async function POST(req: Request, ctx: { params: { action: string } }) {
   if (action === "register") return registerHandler(req);
   if (action === "login") return loginHandler(req);
   if (action === "logout") return logoutHandler(req);
+  if (action === "reset-request") return resetRequestHandler(req);
+  if (action === "reset-confirm") return resetConfirmHandler(req);
   return NextResponse.json({ error: "Unknown action" }, { status: 404 });
 }
 
