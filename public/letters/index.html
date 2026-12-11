@@ -2032,16 +2032,35 @@
           }
           return false;
         }
-        /* Plain native scroll forwarding: wheel/touch over the
-           prototype scrolls the parent page directly — no smoothing,
-           no easing. Inner panels that scroll themselves keep it. */
+        /* Wheel forwarding with a retargeting glide: each wheel tick
+           adds to a target and one rAF loop eases the parent toward
+           it. (scrollBy behavior:"smooth" per tick restarts the
+           browser animation every tick — that was the stutter.)
+           Inner panels that scroll themselves keep the gesture. */
+        var glideTarget = null, glideRaf = 0;
+        function glideStep() {
+          var pw = window.parent;
+          var cur = pw.scrollY;
+          var diff = glideTarget - cur;
+          if (Math.abs(diff) < 0.5) {
+            pw.scrollTo(0, glideTarget);
+            glideTarget = null; glideRaf = 0;
+            return;
+          }
+          pw.scrollTo(0, cur + diff * 0.22);
+          glideRaf = requestAnimationFrame(glideStep);
+        }
         window.addEventListener("wheel", function (e) {
           if (window.parent === window) return;
           if (innerCanScroll(e.target, e.deltaY)) return;
           var dy = e.deltaY;
           if (e.deltaMode === 1) dy *= 33;
           else if (e.deltaMode === 2) dy *= window.innerHeight;
-          window.parent.scrollBy({ top: dy, behavior: "smooth" });
+          var pw = window.parent;
+          var maxY = Math.max(0, pw.document.documentElement.scrollHeight - pw.innerHeight);
+          var base = glideTarget === null ? pw.scrollY : glideTarget;
+          glideTarget = Math.min(maxY, Math.max(0, base + dy));
+          if (!glideRaf) glideRaf = requestAnimationFrame(glideStep);
         }, { passive: true });
         var touchY = null;
         window.addEventListener("touchstart", function (e) {
