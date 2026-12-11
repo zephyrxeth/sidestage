@@ -1521,6 +1521,16 @@
         .note-action:hover, .note-action:active,
         .entry-start:hover, .entry-start:active { translate: none; scale: 1; }
       }
+
+      /* Theme switch circle reveal (skiper26): new theme blooms
+         out from the dock toggle; default crossfade off. */
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
+        animation: none;
+        mix-blend-mode: normal;
+      }
+      ::view-transition-old(root) { z-index: 1; }
+      ::view-transition-new(root) { z-index: 2; }
     </style>
   </head>
   <body>
@@ -3878,7 +3888,33 @@
         /* ---------- white mode toggle ---------- */
         var themeToggle = document.getElementById("themeToggle");
         var themeAnimTimer = 0;
-        themeToggle.addEventListener("click", function () {
+        themeToggle.addEventListener("click", function (e) {
+          /* Circle reveal from the toggle (skiper26), same as the
+             main site. The lily blend snaps to target inside the
+             transition so the new snapshot is the final theme. */
+          if (document.startViewTransition && !reduceMotion) {
+            var rect = themeToggle.getBoundingClientRect();
+            var x = rect.left + rect.width / 2;
+            var y = rect.top + rect.height / 2;
+            var radius = Math.hypot(
+              Math.max(x, window.innerWidth - x),
+              Math.max(y, window.innerHeight - y));
+            var transition = document.startViewTransition(function () {
+              applyThemeToggle(true);
+            });
+            transition.ready.then(function () {
+              document.documentElement.animate(
+                { clipPath: [
+                    "circle(0px at " + x + "px " + y + "px)",
+                    "circle(" + radius + "px at " + x + "px " + y + "px)"] },
+                { duration: 650, easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                  pseudoElement: "::view-transition-new(root)" });
+            }).catch(function () { /* skipped */ });
+            return;
+          }
+          applyThemeToggle(false);
+        });
+        function applyThemeToggle(snap) {
           themeLight = !themeLight;
           /* Start the crossfade clock from wherever the blend
              currently sits, so a fast double-tap reverses smoothly
@@ -3895,7 +3931,7 @@
           themeToggle.setAttribute("aria-label",
             themeLight ? "Switch to dark mode" : "Switch to white mode");
           themeToggle.title = themeLight ? "Dark mode" : "White mode";
-          if (reduceMotion) {
+          if (reduceMotion || snap) {
             themeMixFrom = themeMixTarget;
             themeAnimStart = 0;
             bgRedrawers.forEach(function (fn) { fn(); });
@@ -3906,7 +3942,7 @@
           themeAnimTimer = window.setTimeout(function () {
             document.documentElement.classList.remove("theme-animating");
           }, 700);
-        });
+        }
 
         /* ---------- entry page + dock ----------
            The app opens on the entry page; START enters the desk.
