@@ -34,11 +34,47 @@ export default function ThemeToggle({ row = false }: { row?: boolean }) {
     setReady(true);
   }, []);
 
-  function toggle() {
+  function toggle(e: React.MouseEvent<HTMLButtonElement>) {
     const next = !document.documentElement.classList.contains("light");
-    document.documentElement.classList.toggle("light", next);
-    try { localStorage.setItem(KEY, next ? "light" : "dark"); } catch {}
-    setLight(next);
+    const apply = () => {
+      document.documentElement.classList.toggle("light", next);
+      try { localStorage.setItem(KEY, next ? "light" : "dark"); } catch {}
+      setLight(next);
+    };
+    /* Skiper26-style circle reveal (View Transition API): the new
+       theme blooms out from the toggle button with a soft edge.
+       Falls back to an instant switch where unsupported. */
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+    };
+    if (!doc.startViewTransition ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      apply();
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const radius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+    const transition = doc.startViewTransition(apply);
+    transition.ready.then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${radius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 650,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          pseudoElement: "::view-transition-new(root)",
+        }
+      );
+    }).catch(() => { /* transition skipped */ });
   }
 
   if (row) {
