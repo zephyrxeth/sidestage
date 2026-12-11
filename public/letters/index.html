@@ -2024,14 +2024,43 @@
           }
           return false;
         }
+        /* Eased forwarding: wheel notches land as one smooth glide
+           instead of instant jumps. */
+        var scrollTarget = null, scrollAnimating = false;
+        function parentMaxScroll() {
+          var d = window.parent.document.documentElement;
+          return Math.max(0, d.scrollHeight - window.parent.innerHeight);
+        }
+        function glideParentTo(target) {
+          scrollTarget = Math.max(0, Math.min(parentMaxScroll(), target));
+          if (scrollAnimating) return;
+          scrollAnimating = true;
+          (function step() {
+            var cur = window.parent.scrollY;
+            var diff = scrollTarget - cur;
+            if (Math.abs(diff) < 0.5) {
+              window.parent.scrollTo(0, scrollTarget);
+              scrollAnimating = false;
+              return;
+            }
+            window.parent.scrollTo(0, cur + diff * 0.14);
+            requestAnimationFrame(step);
+          })();
+        }
         window.addEventListener("wheel", function (e) {
           if (window.parent === window) return;
           if (innerCanScroll(e.target, e.deltaY)) return;
-          window.parent.scrollBy(0, e.deltaY);
+          var dy = e.deltaY;
+          if (e.deltaMode === 1) dy *= 33;               /* lines */
+          else if (e.deltaMode === 2) dy *= window.innerHeight; /* pages */
+          var base = scrollAnimating ? scrollTarget : window.parent.scrollY;
+          glideParentTo(base + dy);
         }, { passive: true });
-        var touchY = null;
+        var touchY = null, touchVel = 0, touchTime = 0;
         window.addEventListener("touchstart", function (e) {
           touchY = e.touches[0].clientY;
+          touchVel = 0; touchTime = performance.now();
+          scrollAnimating = false;
         }, { passive: true });
         window.addEventListener("touchmove", function (e) {
           if (window.parent === window || touchY === null) return;
@@ -2039,10 +2068,19 @@
           var dy = touchY - y;
           if (Math.abs(dy) < 2) return;
           if (innerCanScroll(e.target, dy)) { touchY = y; return; }
+          var now = performance.now();
+          if (now > touchTime) touchVel = dy / (now - touchTime); /* px/ms */
+          touchTime = now;
           window.parent.scrollBy(0, dy);
           touchY = y;
           e.preventDefault();
         }, { passive: false });
+        window.addEventListener("touchend", function () {
+          if (window.parent === window) return;
+          if (Math.abs(touchVel) > 0.05)
+            glideParentTo(window.parent.scrollY + touchVel * 220);
+          touchY = null; touchVel = 0;
+        }, { passive: true });
 
         var authUser = null;
         var realLetters = null; /* GET /api/letters metadata, own letters only */
