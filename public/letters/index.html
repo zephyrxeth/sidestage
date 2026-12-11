@@ -3766,6 +3766,9 @@
           themeAnimStart = performance.now();
           if (themeLight) document.documentElement.setAttribute("data-theme", "light");
           else document.documentElement.removeAttribute("data-theme");
+          if (window.parent !== window)
+            window.parent.postMessage(
+              { type: "letters-theme", light: themeLight }, window.location.origin);
           themeToggle.setAttribute("aria-pressed", themeLight ? "true" : "false");
           themeToggle.setAttribute("aria-label",
             themeLight ? "Switch to dark mode" : "Switch to white mode");
