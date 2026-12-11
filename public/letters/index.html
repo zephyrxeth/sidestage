@@ -14,6 +14,16 @@
     />
     <style>
       button, [role="button"] { min-height: 2rem; }
+    
+      .login-field { display: block; width: 100%; margin-top: 0.7rem; }
+      .login-field[hidden] { display: none; }
+      .login-error { margin: 0.7rem 0 0; color: #e5484d; font-size: 0.88rem; }
+      .login-toggle {
+        display: block; margin: 0.9rem auto 0; background: none; border: 0;
+        color: var(--gray); font: inherit; font-size: 0.88rem; cursor: pointer;
+        text-decoration: underline; text-underline-offset: 3px;
+      }
+      .login-toggle:hover { color: inherit; }
     </style>
     <style>
       /* I Eat Crayons (the user's font) embedded directly as WOFF2 so it
@@ -1670,7 +1680,17 @@
       <div class="info-backdrop" id="loginGateBackdrop"></div>
       <div class="info-card">
         <h2 class="info-title" id="loginGateTitle">log in to leave a letter<span class="info-period">.</span></h2>
-        <a class="inspect-edit" id="loginGateLink" href="/login?next=/letters" target="_top">Log in</a>
+        <form id="loginForm" novalidate>
+          <input class="note-email login-field" id="loginName" type="text" name="display_name"
+                 placeholder="your name" autocomplete="name" hidden>
+          <input class="note-email login-field" id="loginEmail" type="email" name="email"
+                 placeholder="your email" autocomplete="email">
+          <input class="note-email login-field" id="loginPassword" type="password" name="password"
+                 placeholder="password" autocomplete="current-password">
+          <p class="login-error" id="loginError" role="alert" hidden></p>
+          <button class="inspect-edit" id="loginSubmit" type="submit">Log in</button>
+        </form>
+        <button class="login-toggle" id="loginToggle" type="button">new here? create an account</button>
         <button class="inspect-close" id="loginGateClose" type="button">Close</button>
       </div>
     </section>
@@ -2059,7 +2079,10 @@
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (body) { authUser = body && body.user ? body.user : null; })
           .catch(function () { authUser = null; })
-          .then(function () {
+          .then(function () { maybeInjectTestChip();
+            if (authUser) return refreshLetters();
+          });
+        function maybeInjectTestChip() {
             /* Admin-only 1-hour test path, so the delivery chain can be
                proven end to end. Public chips stay 6 months / 1 year.
                Remove this block once the test has passed. */
@@ -2083,8 +2106,7 @@
                 row.insertBefore(chip, row.firstChild);
               }
             }
-            if (authUser) return refreshLetters();
-          });
+        }
         function escapeHtml(s) {
           return String(s).replace(/[&<>"']/g, function (c) {
             return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -2095,11 +2117,13 @@
            ask for a login first. */
         var loginGateEl = document.getElementById("loginGate");
         var loginReturnFocus = null;
+        var pendingAuthFn = null;
+        var loginMode = "login";
         function openLoginGate(opener) {
           if (!loginGateEl.hidden) return;
           loginReturnFocus = opener || null;
           loginGateEl.hidden = false;
-          document.getElementById("loginGateLink").focus({ preventScroll: true });
+          document.getElementById("loginEmail").focus({ preventScroll: true });
         }
         function closeLoginGate() {
           if (loginGateEl.hidden) return;
@@ -2111,9 +2135,61 @@
         document.getElementById("loginGateBackdrop").addEventListener("click", closeLoginGate);
         function withAuth(fn, opener) {
           authReady.then(function () {
-            if (authUser) fn(); else openLoginGate(opener);
+            if (authUser) fn();
+            else { pendingAuthFn = fn; openLoginGate(opener); }
           });
         }
+        /* Inline login/register: stays on this page, never routes
+           into the SideStage site. */
+        document.getElementById("loginToggle").addEventListener("click", function () {
+          loginMode = loginMode === "login" ? "register" : "login";
+          document.getElementById("loginName").hidden = loginMode === "login";
+          document.getElementById("loginSubmit").textContent =
+            loginMode === "login" ? "Log in" : "Create account";
+          this.textContent = loginMode === "login"
+            ? "new here? create an account" : "already have an account? log in";
+          document.getElementById("loginPassword").autocomplete =
+            loginMode === "login" ? "current-password" : "new-password";
+          document.getElementById("loginError").hidden = true;
+        });
+        document.getElementById("loginForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var errEl = document.getElementById("loginError");
+          var btn = document.getElementById("loginSubmit");
+          var email = document.getElementById("loginEmail").value.trim();
+          var password = document.getElementById("loginPassword").value;
+          var name = document.getElementById("loginName").value.trim();
+          function fail(msg) { errEl.textContent = msg; errEl.hidden = false; btn.disabled = false; }
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("that email doesn't look right.");
+          if (loginMode === "register" && !name) return fail("tell us your name first.");
+          if (password.length < 8) return fail("password needs at least 8 characters.");
+          errEl.hidden = true;
+          btn.disabled = true;
+          var body = loginMode === "login"
+            ? { email: email, password: password }
+            : { display_name: name, email: email, password: password };
+          apiJson("POST", "/api/auth/" + loginMode, body).then(function (res) {
+            if (!res.ok) {
+              return fail(res.data.error === "Wrong email or password"
+                ? "wrong email or password."
+                : res.data.error === "Email already registered"
+                  ? "that email already has an account — log in instead."
+                  : (res.data.error || "something went wrong, try again."));
+            }
+            return fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" })
+              .then(function (r) { return r.ok ? r.json() : null; })
+              .then(function (b) {
+                authUser = b && b.user ? b.user : null;
+                btn.disabled = false;
+                document.getElementById("loginPassword").value = "";
+                maybeInjectTestChip();
+                var fn = pendingAuthFn; pendingAuthFn = null;
+                closeLoginGate();
+                refreshLetters();
+                if (fn && authUser) fn();
+              });
+          }).catch(function () { fail("couldn't reach the server, try again."); });
+        });
 
         /* ---------- sealing = saving ----------
            When grace expires the letter is sealed: it is POSTed to
