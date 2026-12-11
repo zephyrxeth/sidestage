@@ -2024,45 +2024,6 @@
           }
           return false;
         }
-        /* Scroll forwarding: the parent page glides with Lenis, so
-           wheel/touch gestures are posted up and applied through it —
-           direct parent.scrollBy fights Lenis and stutters. */
-        function forwardScroll(dy, immediate) {
-          if (window.parent === window) return;
-          window.parent.postMessage(
-            { type: "letters-scroll", dy: dy, immediate: !!immediate },
-            window.location.origin);
-        }
-        window.addEventListener("wheel", function (e) {
-          if (innerCanScroll(e.target, e.deltaY)) return;
-          var dy = e.deltaY;
-          if (e.deltaMode === 1) dy *= 33;               /* lines */
-          else if (e.deltaMode === 2) dy *= window.innerHeight; /* pages */
-          forwardScroll(dy, false);
-        }, { passive: true });
-        var touchY = null, touchVel = 0, touchTime = 0;
-        window.addEventListener("touchstart", function (e) {
-          touchY = e.touches[0].clientY;
-          touchVel = 0; touchTime = performance.now();
-        }, { passive: true });
-        window.addEventListener("touchmove", function (e) {
-          if (touchY === null) return;
-          var y = e.touches[0].clientY;
-          var dy = touchY - y;
-          if (Math.abs(dy) < 2) return;
-          if (innerCanScroll(e.target, dy)) { touchY = y; return; }
-          var now = performance.now();
-          if (now > touchTime) touchVel = dy / (now - touchTime); /* px/ms */
-          touchTime = now;
-          forwardScroll(dy, true);
-          touchY = y;
-          e.preventDefault();
-        }, { passive: false });
-        window.addEventListener("touchend", function () {
-          if (Math.abs(touchVel) > 0.05) forwardScroll(touchVel * 220, false);
-          touchY = null; touchVel = 0;
-        }, { passive: true });
-
         var authUser = null;
         var realLetters = null; /* GET /api/letters metadata, own letters only */
         var realSealedCount = null;
