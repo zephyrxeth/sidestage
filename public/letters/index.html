@@ -1997,18 +1997,49 @@
 
         /* Community counter: every sealed letter on the desk,
            history plus whatever the visitor leaves. */
+        /* Global total from the server (all users, admin excluded),
+           on top of the 31 tester baseline. Falls back to the
+           visitor's own count until the public fetch lands. */
+        var publicCount = null;
         function updateCounter() {
-          /* Tester baseline: 31 sealed letters already on the desk,
-             plus whatever this visitor has really sealed. */
-          /* Admin test letters never inflate the public counter. */
           var own = (authUser && realSealedCount !== null &&
                      authUser.role !== "admin" &&
                      authUser.email !== "gateof21th@gmail.com")
             ? realSealedCount : (authUser ? 0 : savedCount);
-          var n = 31 + own;
+          var n = 31 + (publicCount !== null ? publicCount : own);
           counterEl.innerHTML = "<strong>" + n + "</strong> letters sealed";
         }
         updateCounter();
+        /* Newest real letters take over desk papers (redacted
+           metadata only: written/delivery dates, never contents
+           or recipient). */
+        function refreshPublic() {
+          fetch("/api/letters/public", { credentials: "same-origin", cache: "no-store" })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (body) {
+              if (!body || typeof body.count !== "number") return;
+              publicCount = body.count;
+              updateCounter();
+              (body.latest || []).forEach(function (l, i) {
+                var h = holders[i];
+                if (!h) return;
+                var written = new Date(l.created_at);
+                var deliver = new Date(l.deliver_at);
+                if (isNaN(written) || isNaN(deliver)) return;
+                h.meta.dateStr = fmtDate(written);
+                h.meta.deliverLabel = fmtDeliver(deliver);
+                h.meta.deliverAtMs = deliver.getTime();
+                h.date = h.meta.dateStr;
+                var dateEl = h.tile.querySelector(".tile-date");
+                if (dateEl) dateEl.textContent = h.meta.dateStr;
+                h.tile.setAttribute("aria-label",
+                  "Inspect sealed letter written " + h.meta.dateStr + ". Contents are private.");
+              });
+            })
+            .catch(function () { /* keep baseline */ });
+        }
+        refreshPublic();
+        setInterval(refreshPublic, 60000);
 
         /* ---------- live Letter Capsule API ----------
            Session cookie pg_session rides along (same origin). A
