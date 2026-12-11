@@ -48,7 +48,7 @@ export default function CitiesStage({ cities, total }: { cities: StageCity[]; to
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-8 md:shrink-0">
           <p className="flex flex-col">
-            <strong className="font-black text-5xl sm:text-6xl leading-none tracking-tight text-red-500">{total}</strong>
+            <strong className="cities-total text-5xl sm:text-6xl leading-none tracking-tight text-red-500">{total}</strong>
             <span className={`mt-1.5 text-muted ${LABEL}`}>{t("cities.unit")}</span>
           </p>
           <p className="text-sm text-muted leading-relaxed sm:max-w-[240px]">{t("cities.lede")}</p>
