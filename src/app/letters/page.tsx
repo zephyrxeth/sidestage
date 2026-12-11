@@ -40,6 +40,12 @@ export default function LettersPage() {
            prototype, reached with plain native scroll (Lenis is off
            on this route). Mobile: no footer, page pinned, zero scroll. */
         @media (max-width: 767px) {
+          /* Mobile: prototype sits below the nav instead of under it —
+             the pill was covering the counter/date row. */
+          body:has(iframe[title="leave a mark"]) main { padding-top: 5rem !important; }
+          body:has(iframe[title="leave a mark"]) iframe[title="leave a mark"] {
+            height: calc(100dvh - 5rem) !important;
+          }
           body:has(iframe[title="leave a mark"]) footer { display: none !important; }
           html:has(iframe[title="leave a mark"]),
           body:has(iframe[title="leave a mark"]) {
