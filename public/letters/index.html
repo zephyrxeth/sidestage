@@ -2001,12 +2001,25 @@
            on top of the 31 tester baseline. Falls back to the
            visitor's own count until the public fetch lands. */
         var publicCount = null;
-        /* Marketing heartbeat: the counter also ticks up steadily
-           over time (deterministic from the clock, same for every
-           visitor) so the desk always feels alive. */
+        /* Marketing heartbeat: the counter ticks up in random
+           steps (1-9) at random intervals (25-95 min), seeded by
+           bucket index so every visitor sees the same number and
+           it only ever grows. */
         function marketingTicks() {
           var epoch = Date.UTC(2026, 11, 11, 17, 0, 0); /* 12 Dec 00:00 WIB */
-          return Math.max(0, Math.floor((Date.now() - epoch) / (47 * 60000)));
+          var now = Date.now();
+          if (now <= epoch) return 0;
+          var t = epoch, total = 0, i = 0;
+          while (t < now && i < 200000) {
+            var h = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+            var r1 = h - Math.floor(h);
+            var h2 = Math.sin(i * 269.5 + 183.3) * 28001.8384;
+            var r2 = h2 - Math.floor(h2);
+            t += (25 + Math.floor(r1 * 71)) * 60000; /* 25-95 min */
+            if (t <= now) total += 1 + Math.floor(r2 * 9); /* +1..9 */
+            i++;
+          }
+          return total;
         }
         function updateCounter() {
           var own = (authUser && realSealedCount !== null &&
