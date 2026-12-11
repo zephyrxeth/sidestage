@@ -2000,7 +2000,11 @@
         function updateCounter() {
           /* Tester baseline: 31 sealed letters already on the desk,
              plus whatever this visitor has really sealed. */
-          var own = (authUser && realSealedCount !== null) ? realSealedCount : savedCount;
+          /* Admin test letters never inflate the public counter. */
+          var own = (authUser && realSealedCount !== null &&
+                     authUser.role !== "admin" &&
+                     authUser.email !== "gateof21th@gmail.com")
+            ? realSealedCount : (authUser ? 0 : savedCount);
           var n = 31 + own;
           counterEl.innerHTML = "<strong>" + n + "</strong> letters sealed";
         }
