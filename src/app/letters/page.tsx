@@ -27,7 +27,19 @@ export default function LettersPage() {
            footer hidden (it would only be reachable by scrolling). */
         body:has(iframe[title="leave a mark"]) footer { display: none !important; }
         body:has(iframe[title="leave a mark"]) main { padding-bottom: 0 !important; }
-        body:has(iframe[title="leave a mark"]) { overflow: hidden; }
+        html:has(iframe[title="leave a mark"]),
+        body:has(iframe[title="leave a mark"]) {
+          overflow: hidden;
+          overscroll-behavior: none;
+          height: 100dvh;
+        }
+        /* Pin the page itself: no rubber-band, no URL-bar scroll, nothing. */
+        body:has(iframe[title="leave a mark"]) {
+          position: fixed;
+          inset: 0;
+          width: 100%;
+          min-height: 0 !important;
+        }
         body:has(iframe[title="leave a mark"]) iframe[title="leave a mark"] {
           height: calc(100dvh - 5rem) !important;
         }
