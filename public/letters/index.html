@@ -1987,6 +1987,43 @@
            visitor counts as logged in only when /api/auth/me answers
            with a user; anything else (401, {user:null}, offline) is
            logged out. */
+        /* ===== scroll forwarding =====
+           Framed under the site nav/footer: wheel + touch swipes over the
+           prototype scroll the parent page (to the footer), unless the
+           gesture starts inside a panel that can scroll itself. */
+        function innerCanScroll(el, dy) {
+          while (el && el !== document.body) {
+            if (el.scrollHeight > el.clientHeight + 1) {
+              var oy = getComputedStyle(el).overflowY;
+              if (oy === "auto" || oy === "scroll") {
+                if (dy > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1) return true;
+                if (dy < 0 && el.scrollTop > 0) return true;
+              }
+            }
+            el = el.parentElement;
+          }
+          return false;
+        }
+        window.addEventListener("wheel", function (e) {
+          if (window.parent === window) return;
+          if (innerCanScroll(e.target, e.deltaY)) return;
+          window.parent.scrollBy(0, e.deltaY);
+        }, { passive: true });
+        var touchY = null;
+        window.addEventListener("touchstart", function (e) {
+          touchY = e.touches[0].clientY;
+        }, { passive: true });
+        window.addEventListener("touchmove", function (e) {
+          if (window.parent === window || touchY === null) return;
+          var y = e.touches[0].clientY;
+          var dy = touchY - y;
+          if (Math.abs(dy) < 2) return;
+          if (innerCanScroll(e.target, dy)) { touchY = y; return; }
+          window.parent.scrollBy(0, dy);
+          touchY = y;
+          e.preventDefault();
+        }, { passive: false });
+
         var authUser = null;
         var realLetters = null; /* GET /api/letters metadata, own letters only */
         var realSealedCount = null;
