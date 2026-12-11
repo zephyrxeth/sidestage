@@ -31,7 +31,6 @@
 - **15 event, SEMUA nyata** dengan sumber tercatat (tabel `event_sources`). Data `[DEMO]` sudah dibersihkan total.
 - Sumber poster: CDN AsiaLive365 (Sanity), Fasticket, Scenepass — poster © masing-masing promotor
 - Halaman `/submit` bisa dipakai siapa pun buat submit event (masuk antrian review admin di `/admin`)
-- Login demo (buat cek panel admin): `admin@panggung.demo` / `demo12345`
 
 ## Yang AMAN lu utak-atik di Vercel dashboard
 - Domains, Deployments (lihat), Analytics

@@ -10,6 +10,11 @@ const db = process.env.TURSO_DATABASE_URL
   : (() => { const p = process.env.PANGGUNG_DB || path.join(process.cwd(), "data", "panggung.db"); fs.mkdirSync(path.dirname(p), { recursive: true }); const d = new Database(p); d.pragma("journal_mode = WAL"); return d; })();
 db.exec(fs.readFileSync(path.join(process.cwd(), "src", "db", "schema.sql"), "utf8"));
 
+const SEED_PW = process.env.SEED_DEMO_PASSWORD;
+if (!SEED_PW) throw new Error("SEED_DEMO_PASSWORD env var is required to seed demo accounts (never hardcode it).");
+if (process.env.TURSO_DATABASE_URL && process.env.SEED_ALLOW_REMOTE !== "1")
+  throw new Error("Refusing to seed a remote Turso database: this script WIPES all tables. Set SEED_ALLOW_REMOTE=1 only if you really mean it.");
+
 const hash = (pw) => { const s = crypto.randomBytes(16).toString("hex"); return `${s}:${crypto.scryptSync(pw, s, 32).toString("hex")}`; };
 
 for (const t of ["scout_contributions","moderation_log","reports","artist_requests","event_interest","event_genres","event_artists","event_sources","sessions","events","artists","genres","venues","cities","users"]) db.exec(`DELETE FROM ${t}`);
@@ -38,11 +43,11 @@ for (const [n, g] of [["Band Demo Satu","Indie"],["Demo Rock Trio","Rock"],["DJ 
   artists[n] = artist.run(n, slugify(n), genres[g]).lastInsertRowid;
 
 const adminId = db.prepare("INSERT INTO users (display_name, email, password_hash, role) VALUES (?, ?, ?, 'admin')")
-  .run("Mod Demo", "admin@panggung.demo", hash("demo12345")).lastInsertRowid;
+  .run("Mod Demo", "admin@panggung.demo", hash(SEED_PW)).lastInsertRowid;
 const scoutId = db.prepare("INSERT INTO users (display_name, email, password_hash, role) VALUES (?, ?, ?, 'scout')")
-  .run("scout.pseudonym", "scout@panggung.demo", hash("demo12345")).lastInsertRowid;
+  .run("scout.pseudonym", "scout@panggung.demo", hash(SEED_PW)).lastInsertRowid;
 const fanId = db.prepare("INSERT INTO users (display_name, email, password_hash, role) VALUES (?, ?, ?, 'scout')")
-  .run("fan.demo", "fan@panggung.demo", hash("demo12345")).lastInsertRowid;
+  .run("fan.demo", "fan@panggung.demo", hash(SEED_PW)).lastInsertRowid;
 
 const insEvent = db.prepare(`INSERT INTO events
   (title, slug, description, type, starts_at, ends_at, city_id, venue_id, venue_text, ticket_url, price_info, status, verification_status, created_by, submitted_by_role)
@@ -87,4 +92,4 @@ db.prepare("INSERT OR IGNORE INTO artist_requests (user_id, artist_id, city_id) 
 db.prepare("INSERT OR IGNORE INTO artist_requests (user_id, artist_id, city_id) VALUES (?, ?, ?)").run(scoutId, artists["DJ Demo Elektronik"], cities.Jakarta);
 
 console.log(`Seeded ${n} DEMO events, 3 users, 6 cities.`);
-console.log("DEMO logins (dev only): admin@panggung.demo / demo12345 (admin), scout@panggung.demo / demo12345");
+console.log("DEMO logins seeded (dev only): admin@panggung.demo (admin), scout@panggung.demo, fan@panggung.demo — password from SEED_DEMO_PASSWORD env.");
