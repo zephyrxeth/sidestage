@@ -1691,6 +1691,7 @@
           <button class="inspect-edit" id="loginSubmit" type="submit">Log in</button>
         </form>
         <button class="login-toggle" id="loginToggle" type="button">new here? create an account</button>
+        <button class="login-toggle" id="loginForgot" type="button">forgot your password?</button>
         <button class="inspect-close" id="loginGateClose" type="button">Close</button>
       </div>
     </section>
@@ -2159,6 +2160,24 @@
           document.getElementById("loginPassword").autocomplete =
             loginMode === "login" ? "current-password" : "new-password";
           document.getElementById("loginError").hidden = true;
+        });
+        document.getElementById("loginForgot").addEventListener("click", function () {
+          var errEl = document.getElementById("loginError");
+          var email = document.getElementById("loginEmail").value.trim();
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            errEl.textContent = "type your email above first, then tap forgot password.";
+            errEl.hidden = false;
+            return;
+          }
+          this.disabled = true;
+          apiJson("POST", "/api/auth/reset-request", { email: email }).then(function () {
+            errEl.style.color = "inherit";
+            errEl.textContent = "reset link sent — check your inbox (works for 1 hour).";
+            errEl.hidden = false;
+          }).catch(function () {
+            errEl.textContent = "couldn't reach the server, try again.";
+            errEl.hidden = false;
+          });
         });
         document.getElementById("loginForm").addEventListener("submit", function (e) {
           e.preventDefault();
