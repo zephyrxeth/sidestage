@@ -26,32 +26,6 @@ const PROMOTERS = [
   { name: "Synchronize Fest", logo: "/logos/synchronize.png", url: "https://synchronizefestival.com", tagline: "Perayaan musik lintas genre, Jakarta" },
 ];
 
-const CURATED_TICKER = [
-  "THE LIVE TAKE: Christmas '26",
-  "PORTURA EP SHOWCASE",
-  "SUDDEN GIG",
-  "Namboru Fest",
-  "STAYIN' ALIVE! THE BEE GEES TRIBUTE: LIVE in Jakarta!",
-  "Swaralaya Fest 2026",
-  "CILEUNGSKY Space Party Festival: Mothership Edition",
-  "Niaga on Festival 2026",
-  "LOYAL GIGS: THE RUMJACKS LIVE IN BANDUNG",
-  "A Classical Christmas Concert",
-  "Ify Alyssa: Menata Extended Showcase",
-  "Boyz II Men + Dewa19 Feat Ari Lasso Virzha Live in Jakarta",
-  "KAVANA - SECOND ACT ASIA TOUR 2026 IN JAKARTA",
-  "CLASSIC MATE MUSIC FESTIVAL",
-  "LONG TIME NO FEST 2026",
-  "SOUNIUM FEST VOL 3",
-  "Bonenkai Festival 13",
-  "Himasik Concert",
-  "PSM VICTORY CONCERT x KPID AWARD 2026",
-  "FMC-Festival Minggon Cilegon",
-  "ROMPE ANNIVERSARY SPECIAL",
-  "Live at Klymax: OFFSCRIPT",
-  "Melody of The Jungle: Live Handpan With Aji Sang Aji",
-  "Paskal Suraj Live - Electronic Music & Dance"
-];
 
 type SP = Promise<Record<string, string | undefined>>;
 
@@ -82,41 +56,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
             </form>
         </TasteHero>
 
-        {/* diagonal glass ticker — promoter logos */}
-        <div className="relative z-10 rotate-[-1.2deg] scale-105 rounded-xl py-3 max-md:py-1 glass-strong shadow-[0_8px_32px_rgba(239,68,68,0.25)] border border-red-500/40">
-          <Marquee duration="170s">
-            {[0, 1].map(rep => (
-              <span key={rep} className="flex items-center gap-10 whitespace-nowrap pr-10" aria-hidden={rep === 1}>
-                {PROMOTERS.map((p, i) => (
-                  <span key={i} className="flex items-center gap-10">
-                    <a href={p.url} target="_blank" rel="noopener noreferrer" title={tf("ticker.openSite", { name: p.name })} aria-label={p.name} className="max-md:inline-flex max-md:items-center max-md:min-h-[40px]">
-                      {p.logo ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={p.logo} alt={p.name} className="h-5 sm:h-6 w-auto object-contain opacity-80 hover:opacity-100 hover:scale-110 transition-all" loading="lazy" />
-                      ) : (
-                        <span className="text-base sm:text-lg font-black uppercase tracking-wider text-zinc-200 whitespace-nowrap">{p.name}</span>
-                      )}
-                    </a>
-                    <span className="text-red-500/50 text-xs">◆</span>
-                  </span>
-                ))}
-              </span>
-            ))}
-          </Marquee>
-        </div>
       </section>
-
-      {/* ── lineup marquee ── */}
-      <div className="border-b border-zinc-800 bg-[#050505] py-4" id="lineup">
-        <Marquee duration="320s">
-          {["★", ...events.map(e => (e.artists || e.title).toUpperCase()), ...CURATED_TICKER].flatMap((label, i) => (
-            <span key={i} className="text-base sm:text-lg font-extrabold whitespace-nowrap">
-              <span className={label === "★" ? "text-red-500" : "text-zinc-600 hover:text-red-300 transition-colors"}>{label}</span>
-              <span className="mx-4 text-red-600/60">✕</span>
-            </span>
-          ))}
-        </Marquee>
-      </div>
 
       {/* ── agenda: poster grid ── */}
       <div className="px-4 py-8 space-y-5 max-w-[1440px] mx-auto">
