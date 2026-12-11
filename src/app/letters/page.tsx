@@ -7,13 +7,24 @@ import type { Metadata } from "next";
 // smooth-scroll effect); mobile is pinned to one screen with no footer.
 export const metadata: Metadata = {
   title: { absolute: "Letters - Leave a mark" },
-  icons: { icon: "/letters/icon.png", apple: "/letters/icon.png" },
+  icons: { icon: "/letters/icon.png?v=2", apple: "/letters/icon.png?v=2" },
 };
 
 export default function LettersPage() {
   return (
     <>
       <style>{`
+        /* Theme switch glides with the prototype's crossfade. */
+        body:has(iframe[title="leave a mark"]) {
+          transition: background-color 0.7s ease;
+        }
+        body:has(iframe[title="leave a mark"]) header .header-pill,
+        body:has(iframe[title="leave a mark"]) header a,
+        body:has(iframe[title="leave a mark"]) header button,
+        body:has(iframe[title="leave a mark"]) header span {
+          transition: background-color 0.7s ease, border-color 0.7s ease,
+            color 0.7s ease, box-shadow 0.7s ease;
+        }
         body:has(iframe[title="leave a mark"]) header,
         body:has(iframe[title="leave a mark"]) footer {
           pointer-events: none !important;
