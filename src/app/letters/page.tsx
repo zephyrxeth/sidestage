@@ -26,12 +26,21 @@ export default function LettersPage() {
           pointer-events: none !important;
         }
         body:has(iframe[title="leave a mark"]) > nav { display: none !important; }
+        /* Full-bleed: prototype fills the screen, nav pill floats over it.
+           No padding bands — they showed as black bars when the prototype
+           is in light mode while the site theme is dark. */
+        body:has(iframe[title="leave a mark"]) main {
+          padding-top: 0 !important;
+          padding-bottom: 0 !important;
+        }
+        body:has(iframe[title="leave a mark"]) iframe[title="leave a mark"] {
+          height: 100dvh !important;
+        }
         /* Desktop: footer stays as unclickable decoration below the
            prototype, reached with plain native scroll (Lenis is off
            on this route). Mobile: no footer, page pinned, zero scroll. */
         @media (max-width: 767px) {
           body:has(iframe[title="leave a mark"]) footer { display: none !important; }
-          body:has(iframe[title="leave a mark"]) main { padding-bottom: 0 !important; }
           html:has(iframe[title="leave a mark"]),
           body:has(iframe[title="leave a mark"]) {
             overflow: hidden;
@@ -44,9 +53,6 @@ export default function LettersPage() {
             width: 100%;
             min-height: 0 !important;
           }
-          body:has(iframe[title="leave a mark"]) iframe[title="leave a mark"] {
-            height: calc(100dvh - 5rem) !important;
-          }
         }
       `}</style>
       <iframe
@@ -56,7 +62,7 @@ export default function LettersPage() {
         style={{
           display: "block",
           width: "100%",
-          height: "calc(100dvh - 5rem - 1.5rem)",
+          height: "100dvh",
           border: 0,
           overflow: "hidden",
         }}
