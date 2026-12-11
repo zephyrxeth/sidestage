@@ -2010,9 +2010,12 @@
            counter and desk papers read from the same events, so
            +4 on the counter means 4 new papers on the desk. */
         function marketingEvents() {
-          var epoch = Date.UTC(2026, 11, 11, 17, 0, 0); /* 12 Dec 00:00 WIB */
+          /* Slowed down 12 Dec: a batch every 3-9 hours. The base
+             batch keeps the counter where the faster rhythm left
+             it (11) and the desk full of fresh papers. */
+          var epoch = Date.UTC(2026, 11, 11, 18, 56, 0);
           var now = Date.now();
-          var events = [];
+          var events = [{ at: epoch - 3600000, n: 11 }];
           if (now <= epoch) return events;
           var t = epoch, i = 0;
           while (t < now && i < 200000) {
@@ -2020,7 +2023,7 @@
             var r1 = h - Math.floor(h);
             var h2 = Math.sin(i * 269.5 + 183.3) * 28001.8384;
             var r2 = h2 - Math.floor(h2);
-            t += (25 + Math.floor(r1 * 71)) * 60000; /* 25-95 min */
+            t += (180 + Math.floor(r1 * 361)) * 60000; /* 3-9 hours */
             if (t <= now) events.push({ at: t, n: 1 + Math.floor(r2 * 9) }); /* +1..9 */
             i++;
           }
