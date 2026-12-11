@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Anton&display=swap");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -339,7 +340,7 @@ html.light .hero-dark input::placeholder { color: #A1A1AA; }
   --bone: #D4D4D8;
   --crimson-line: rgba(194, 7, 28, 0.58);
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --display: Anton, Impact, "Arial Narrow", sans-serif;
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -763,3 +764,11 @@ html.light .cities-all > svg, html.light .cities-all:hover { color: #C2071C; }
 }
 ::view-transition-old(root) { z-index: 1; }
 ::view-transition-new(root) { z-index: 2; }
+
+/* Display headings in Anton, like the original prototype zip.
+   Body text stays Geist. */
+h1, h2 {
+  font-family: Anton, Impact, "Arial Narrow", sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
