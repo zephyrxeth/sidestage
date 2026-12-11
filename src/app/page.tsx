@@ -8,6 +8,7 @@ import Marquee from "@/components/Marquee";
 import TasteHero from "@/components/TasteHero";
 import { CardSwap } from "@/components/CardSwap";
 import CardsWip from "@/components/CardsWip";
+import EntryGate from "@/components/EntryGate";
 import { getLocale } from "@/lib/i18n-server";
 import { tr, trf, type DictKey } from "@/lib/i18n";
 
@@ -68,6 +69,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
 
   return (
     <div>
+      <EntryGate />
       {/* ── HERO ── */}
       {/* hero-dark kept: the live light-theme rules for the ticker + search input key off it */}
       <section className="stage-hero hero-dark" data-hero>
