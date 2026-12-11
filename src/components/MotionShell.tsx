@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 
 /**
@@ -19,11 +20,12 @@ import Lenis from "lenis";
  * `prefers-reduced-motion` users skip Lenis entirely and get final states.
  */
 export default function MotionShell() {
+  const pathname = usePathname();
   useEffect(() => {
     const root = document.documentElement;
 
     // /letters keeps plain native scrolling — no smooth-scroll effect there.
-    const noSmooth = window.location.pathname.startsWith("/letters");
+    const noSmooth = (pathname || "").startsWith("/letters");
     if (noSmooth || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       document.querySelectorAll("[data-reveal]").forEach((el) => el.classList.add("is-visible"));
       // no rAF loop here, so keep the header's is-scrolled state with a passive listener
@@ -79,7 +81,7 @@ export default function MotionShell() {
       lenis.destroy();
       io.disconnect();
     };
-  }, []);
+  }, [pathname]);
 
   return null;
 }
