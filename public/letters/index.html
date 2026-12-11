@@ -77,8 +77,9 @@
            is capped by the column beside the panel and by the
            viewport height. */
         --sheet-col-w: calc(var(--editor-w) - var(--panel-w) - var(--editor-gap));
-        /* Height cap leaves room above the sheet for the prompt. */
-        --sheet-w: min(var(--sheet-col-w), calc((100dvh - 7.5rem) * 147 / 190.5));
+        /* Height cap leaves room above the sheet for the prompt,
+           clear of the site nav pill floating over the page. */
+        --sheet-w: min(var(--sheet-col-w), calc((100dvh - 11.5rem) * 147 / 190.5));
         --black: #f4f2f0;
         --gray: #9b9696;
         --page-bg: #0b0c0e;
@@ -845,7 +846,9 @@
       .note-prompt {
         position: fixed; z-index: 61;
         left: calc(50% - var(--editor-w) / 2 + (var(--sheet-col-w) - var(--sheet-w)) / 2);
-        top: 0.55rem; /* sheet top is always below this band */
+        /* Sits directly above the paper, never at the screen top
+           where the site nav pill floats. */
+        top: calc((100dvh - var(--sheet-w) * 190.5 / 147) / 2 - 3.1rem);
         width: var(--sheet-w);
         margin: 0; padding: 0 0.3rem;
         height: 2.7em; /* two lines at the 1.35 line-height below */
