@@ -2033,7 +2033,7 @@
           var dy = e.deltaY;
           if (e.deltaMode === 1) dy *= 33;
           else if (e.deltaMode === 2) dy *= window.innerHeight;
-          window.parent.scrollBy(0, dy);
+          window.parent.scrollBy({ top: dy, behavior: "smooth" });
         }, { passive: true });
         var touchY = null;
         window.addEventListener("touchstart", function (e) {
