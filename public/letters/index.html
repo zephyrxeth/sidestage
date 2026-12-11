@@ -1974,8 +1974,10 @@
         /* Community counter: every sealed letter on the desk,
            history plus whatever the visitor leaves. */
         function updateCounter() {
-          /* Logged in: the visitor's own real letters (scheduled + sent). */
-          var n = (authUser && realSealedCount !== null) ? realSealedCount : holders.length;
+          /* Tester baseline: 31 sealed letters already on the desk,
+             plus whatever this visitor has really sealed. */
+          var own = (authUser && realSealedCount !== null) ? realSealedCount : savedCount;
+          var n = 31 + own;
           counterEl.innerHTML = "<strong>" + n + "</strong> letters sealed";
         }
         updateCounter();
