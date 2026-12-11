@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 // The "leave a mark" letter page is a standalone static prototype served from
 // public/letters/index.html; this route only frames it. Site nav + footer stay
-// visible as decoration but completely unclickable — no link on this page
+// visible as decoration but completely unclickable (env: SIDESTAGE_SECRET) — no link on this page
 // leads back into SideStage. Desktop scrolls natively to the footer (no
 // smooth-scroll effect); mobile is pinned to one screen with no footer.
 export const metadata: Metadata = {
