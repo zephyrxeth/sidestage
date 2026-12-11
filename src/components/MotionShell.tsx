@@ -22,7 +22,9 @@ export default function MotionShell() {
   useEffect(() => {
     const root = document.documentElement;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // /letters keeps plain native scrolling — no smooth-scroll effect there.
+    const noSmooth = window.location.pathname.startsWith("/letters");
+    if (noSmooth || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       document.querySelectorAll("[data-reveal]").forEach((el) => el.classList.add("is-visible"));
       // no rAF loop here, so keep the header's is-scrolled state with a passive listener
       const syncScrolled = () => root.classList.toggle("is-scrolled", (window.scrollY || 0) > 24);
