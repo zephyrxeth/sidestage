@@ -2024,6 +2024,34 @@
           }
           return false;
         }
+        /* Plain native scroll forwarding: wheel/touch over the
+           prototype scrolls the parent page directly — no smoothing,
+           no easing. Inner panels that scroll themselves keep it. */
+        window.addEventListener("wheel", function (e) {
+          if (window.parent === window) return;
+          if (innerCanScroll(e.target, e.deltaY)) return;
+          var dy = e.deltaY;
+          if (e.deltaMode === 1) dy *= 33;
+          else if (e.deltaMode === 2) dy *= window.innerHeight;
+          window.parent.scrollBy(0, dy);
+        }, { passive: true });
+        var touchY = null;
+        window.addEventListener("touchstart", function (e) {
+          touchY = e.touches[0].clientY;
+        }, { passive: true });
+        window.addEventListener("touchmove", function (e) {
+          if (window.parent === window || touchY === null) return;
+          var y = e.touches[0].clientY;
+          var dy = touchY - y;
+          if (Math.abs(dy) < 2) return;
+          if (innerCanScroll(e.target, dy)) { touchY = y; return; }
+          window.parent.scrollBy(0, dy);
+          touchY = y;
+          e.preventDefault();
+        }, { passive: false });
+        window.addEventListener("touchend", function () { touchY = null; },
+          { passive: true });
+
         var authUser = null;
         var realLetters = null; /* GET /api/letters metadata, own letters only */
         var realSealedCount = null;
