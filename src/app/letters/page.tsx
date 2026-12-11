@@ -23,6 +23,15 @@ export default function LettersPage() {
           pointer-events: none !important;
         }
         body:has(iframe[title="leave a mark"]) > nav { display: none !important; }
+        /* Mobile: no footer — full prototype under the nav, no page scroll. */
+        @media (max-width: 767px) {
+          body:has(iframe[title="leave a mark"]) footer { display: none !important; }
+          body:has(iframe[title="leave a mark"]) main { padding-bottom: 0 !important; }
+          body:has(iframe[title="leave a mark"]) { overflow: hidden; }
+          body:has(iframe[title="leave a mark"]) iframe[title="leave a mark"] {
+            height: calc(100dvh - 5rem) !important;
+          }
+        }
       `}</style>
       <script
         dangerouslySetInnerHTML={{
