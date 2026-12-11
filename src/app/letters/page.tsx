@@ -24,6 +24,33 @@ export default function LettersPage() {
         }
         body:has(iframe[title="leave a mark"]) > nav { display: none !important; }
       `}</style>
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `
+            if (!window.__lettersScrollBridge) {
+              window.__lettersScrollBridge = true;
+              window.addEventListener("message", function (e) {
+                if (e.origin !== location.origin) return;
+                var d = e.data || {};
+                if (d.type !== "letters-scroll") return;
+                var lenis = window.__sidestageLenis;
+                var max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+                var clamp = function (v) { return Math.max(0, Math.min(max, v)); };
+                if (lenis) {
+                  var base = d.immediate ? window.scrollY
+                    : (typeof lenis.targetScroll === "number" ? lenis.targetScroll : window.scrollY);
+                  lenis.scrollTo(clamp(base + d.dy),
+                    d.immediate ? { immediate: true } : { lerp: 0.09 });
+                } else if (d.immediate) {
+                  window.scrollBy(0, d.dy);
+                } else {
+                  window.scrollTo({ top: clamp(window.scrollY + d.dy), behavior: "smooth" });
+                }
+              });
+            }
+          `,
+        }}
+      />
       <iframe
         src="/letters/index.html"
         title="leave a mark"

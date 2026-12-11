@@ -49,6 +49,9 @@ export default function MotionShell() {
       smoothWheel: true,
       anchors: { offset: -96 },
     });
+    // The /letters prototype lives in an iframe; it forwards wheel/touch
+    // scroll here so it glides through Lenis instead of fighting it.
+    (window as any).__sidestageLenis = lenis;
 
     const hero = document.querySelector<HTMLElement>("[data-hero]");
     let chased = window.scrollY || 0;
@@ -70,6 +73,7 @@ export default function MotionShell() {
 
     return () => {
       cancelAnimationFrame(raf);
+      delete (window as any).__sidestageLenis;
       lenis.destroy();
       io.disconnect();
     };
