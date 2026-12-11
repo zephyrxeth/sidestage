@@ -141,3 +141,46 @@ CREATE TABLE IF NOT EXISTS sessions (
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   expires_at TEXT NOT NULL
 );
+
+-- ── Letter Capsule ── letters written now, delivered by email at deliver_at.
+-- Letter content lives only in letter_payloads, AES-256-GCM encrypted (src/lib/letters.ts).
+CREATE TABLE IF NOT EXISTS letters (
+  id TEXT PRIMARY KEY,                         -- uuid
+  sender_id INTEGER NOT NULL REFERENCES users(id),
+  recipient_email TEXT NOT NULL,
+  sender_display TEXT,                         -- NULL = anonymous
+  status TEXT NOT NULL DEFAULT 'scheduled',    -- scheduled | processing | sent | failed | cancelled
+  deliver_at TEXT NOT NULL,                    -- ISO 8601 UTC
+  next_attempt_at TEXT,                        -- ISO 8601 UTC, set after a failed attempt
+  attempts INTEGER NOT NULL DEFAULT 0,
+  version INTEGER NOT NULL DEFAULT 1,          -- optimistic concurrency
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  sent_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_letters_status_deliver ON letters(status, deliver_at);
+CREATE INDEX IF NOT EXISTS idx_letters_sender ON letters(sender_id);
+
+CREATE TABLE IF NOT EXISTS letter_payloads (
+  letter_id TEXT PRIMARY KEY REFERENCES letters(id),
+  payload_enc TEXT NOT NULL,                   -- base64 ciphertext+tag
+  payload_iv TEXT NOT NULL,                    -- base64 iv
+  jpeg_enc TEXT,
+  jpeg_iv TEXT
+);
+
+CREATE TABLE IF NOT EXISTS delivery_attempts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  letter_id TEXT NOT NULL,
+  attempted_at TEXT NOT NULL,
+  result TEXT NOT NULL,                        -- sent | failed
+  error TEXT
+);
+
+CREATE TABLE IF NOT EXISTS letter_audit (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  letter_id TEXT,
+  actor TEXT NOT NULL,                         -- user:<id> | worker
+  action TEXT NOT NULL,                        -- created | updated | cancelled | delivered | delivery_failed
+  at TEXT NOT NULL
+);
