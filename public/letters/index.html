@@ -1983,6 +1983,7 @@
               dateStr: fmtDate(written),
               deliverLabel: fmtDeliver(deliver),
               deliverAtMs: deliver.getTime(),
+              writtenMs: written.getTime(),
               template: 1,
               font: 1 + Math.floor(Math.random() * 5),
               pages: pick([1, 1, 1, 2, 2, 3]),
@@ -2005,21 +2006,28 @@
            steps (1-9) at random intervals (25-95 min), seeded by
            bucket index so every visitor sees the same number and
            it only ever grows. */
-        function marketingTicks() {
+        /* Each tick is a batch of letters landing at that moment:
+           counter and desk papers read from the same events, so
+           +4 on the counter means 4 new papers on the desk. */
+        function marketingEvents() {
           var epoch = Date.UTC(2026, 11, 11, 17, 0, 0); /* 12 Dec 00:00 WIB */
           var now = Date.now();
-          if (now <= epoch) return 0;
-          var t = epoch, total = 0, i = 0;
+          var events = [];
+          if (now <= epoch) return events;
+          var t = epoch, i = 0;
           while (t < now && i < 200000) {
             var h = Math.sin(i * 127.1 + 311.7) * 43758.5453;
             var r1 = h - Math.floor(h);
             var h2 = Math.sin(i * 269.5 + 183.3) * 28001.8384;
             var r2 = h2 - Math.floor(h2);
             t += (25 + Math.floor(r1 * 71)) * 60000; /* 25-95 min */
-            if (t <= now) total += 1 + Math.floor(r2 * 9); /* +1..9 */
+            if (t <= now) events.push({ at: t, n: 1 + Math.floor(r2 * 9) }); /* +1..9 */
             i++;
           }
-          return total;
+          return events;
+        }
+        function marketingTicks() {
+          return marketingEvents().reduce(function (a, e) { return a + e.n; }, 0);
         }
         function updateCounter() {
           var own = (authUser && realSealedCount !== null &&
@@ -2041,7 +2049,20 @@
               if (!body || typeof body.count !== "number") return;
               publicCount = body.count;
               updateCounter();
-              (body.latest || []).forEach(function (l, i) {
+              var papers = (body.latest || []).map(function (l) {
+                return { written: new Date(l.created_at), deliver: new Date(l.deliver_at) };
+              });
+              marketingEvents().forEach(function (e) {
+                for (var k = 0; k < e.n; k++) {
+                  var w = new Date(e.at - k * 60000);
+                  var d = new Date(w.getTime() + (180 + ((e.at / 60000 + k * 37) % 180)) * 86400000);
+                  d.setHours(9, 0, 0, 0);
+                  papers.push({ written: w, deliver: d });
+                }
+              });
+              papers.sort(function (a, b) { return b.written - a.written; });
+              papers.slice(0, holders.length).forEach(function (l, i) {
+                l = { created_at: l.written, deliver_at: l.deliver };
                 var h = holders[i];
                 if (!h) return;
                 var written = new Date(l.created_at);
@@ -2050,15 +2071,38 @@
                 h.meta.dateStr = fmtDate(written);
                 h.meta.deliverLabel = fmtDeliver(deliver);
                 h.meta.deliverAtMs = deliver.getTime();
+                h.meta.writtenMs = written.getTime();
                 h.date = h.meta.dateStr;
                 var dateEl = h.tile.querySelector(".tile-date");
                 if (dateEl) dateEl.textContent = h.meta.dateStr;
                 h.tile.setAttribute("aria-label",
                   "Inspect sealed letter written " + h.meta.dateStr + ". Contents are private.");
-                /* Newest letter always on top of the pile. */
-                h.li.style.zIndex = 60 - i;
               });
-              if ((body.latest || []).length && holders[0] && !lastNew) markNew(holders[0]);
+              /* Pile order = recency: newest letter on top, with
+                 the NEW outline, sitting front-and-centre. */
+              var ranked = holders.slice().sort(function (a, b) {
+                return (b.meta.writtenMs || 0) - (a.meta.writtenMs || 0);
+              });
+              ranked.forEach(function (h, rank) { h.li.style.zIndex = 60 - rank; });
+              if (ranked[0] && papers.length) {
+                var top = ranked[0];
+                var centre = holders.slice().sort(function (a, b) {
+                  function d(h) {
+                    var x = parseFloat(h.li.style.getPropertyValue("--x")) || 0;
+                    var y = parseFloat(h.li.style.getPropertyValue("--y")) || 0;
+                    return Math.abs(x - 0.5) + Math.abs(y - 0.45);
+                  }
+                  return d(a) - d(b);
+                })[0];
+                if (centre && centre !== top) {
+                  ["--x", "--y"].forEach(function (v) {
+                    var a = top.li.style.getPropertyValue(v);
+                    top.li.style.setProperty(v, centre.li.style.getPropertyValue(v));
+                    centre.li.style.setProperty(v, a);
+                  });
+                }
+                if (!lastNew) markNew(top);
+              }
             })
             .catch(function () { /* keep baseline */ });
         }
