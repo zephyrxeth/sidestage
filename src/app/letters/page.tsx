@@ -55,6 +55,21 @@ export default function LettersPage() {
           }
         }
       `}</style>
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `
+            if (!window.__lettersThemeSync) {
+              window.__lettersThemeSync = true;
+              window.addEventListener("message", function (e) {
+                if (e.origin !== location.origin) return;
+                var d = e.data || {};
+                if (d.type !== "letters-theme") return;
+                document.documentElement.classList.toggle("light", !!d.light);
+              });
+            }
+          `,
+        }}
+      />
       <iframe
         src="/letters/index.html"
         title="leave a mark"

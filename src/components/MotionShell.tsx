@@ -26,6 +26,12 @@ export default function MotionShell() {
 
     // /letters keeps plain native scrolling — no smooth-scroll effect there.
     const noSmooth = (pathname || "").startsWith("/letters");
+    if (!noSmooth) {
+      // /letters syncs html.light to the prototype's theme; restore ours.
+      let saved: string | null = null;
+      try { saved = localStorage.getItem("sidestage_theme"); } catch {}
+      root.classList.toggle("light", saved === "light");
+    }
     if (noSmooth || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       document.querySelectorAll("[data-reveal]").forEach((el) => el.classList.add("is-visible"));
       // no rAF loop here, so keep the header's is-scrolled state with a passive listener
