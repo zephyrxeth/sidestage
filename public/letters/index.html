@@ -2001,14 +2001,22 @@
            on top of the 31 tester baseline. Falls back to the
            visitor's own count until the public fetch lands. */
         var publicCount = null;
+        /* Marketing heartbeat: the counter also ticks up steadily
+           over time (deterministic from the clock, same for every
+           visitor) so the desk always feels alive. */
+        function marketingTicks() {
+          var epoch = Date.UTC(2026, 11, 11, 17, 0, 0); /* 12 Dec 00:00 WIB */
+          return Math.max(0, Math.floor((Date.now() - epoch) / (47 * 60000)));
+        }
         function updateCounter() {
           var own = (authUser && realSealedCount !== null &&
                      authUser.role !== "admin" &&
                      authUser.email !== "gateof21th@gmail.com")
             ? realSealedCount : (authUser ? 0 : savedCount);
-          var n = 31 + (publicCount !== null ? publicCount : own);
+          var n = 31 + (publicCount !== null ? publicCount : own) + marketingTicks();
           counterEl.innerHTML = "<strong>" + n + "</strong> letters sealed";
         }
+        setInterval(updateCounter, 60000);
         updateCounter();
         /* Newest real letters take over desk papers (redacted
            metadata only: written/delivery dates, never contents
@@ -2034,7 +2042,10 @@
                 if (dateEl) dateEl.textContent = h.meta.dateStr;
                 h.tile.setAttribute("aria-label",
                   "Inspect sealed letter written " + h.meta.dateStr + ". Contents are private.");
+                /* Newest letter always on top of the pile. */
+                h.li.style.zIndex = 60 - i;
               });
+              if ((body.latest || []).length && holders[0] && !lastNew) markNew(holders[0]);
             })
             .catch(function () { /* keep baseline */ });
         }
