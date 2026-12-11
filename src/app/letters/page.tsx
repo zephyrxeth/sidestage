@@ -5,7 +5,10 @@ import type { Metadata } from "next";
 // visible as decoration but completely unclickable — no link on this page
 // leads back into SideStage. Desktop scrolls natively to the footer (no
 // smooth-scroll effect); mobile is pinned to one screen with no footer.
-export const metadata: Metadata = { title: { absolute: "leave a mark" } };
+export const metadata: Metadata = {
+  title: { absolute: "Letters - Leave a mark" },
+  icons: { icon: "/letters/icon.png", apple: "/letters/icon.png" },
+};
 
 export default function LettersPage() {
   return (
