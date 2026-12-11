@@ -420,9 +420,9 @@ html.light .hero-dark input::placeholder { color: #A1A1AA; }
 .taste-hero-content h1 {
   font-family: var(--display);
   font-weight: 900;
-  font-size: clamp(56px, 6.2vw, 104px);
-  line-height: 0.92;
-  letter-spacing: -0.045em;
+  font-size: clamp(72px, 9.5vw, 168px);
+  line-height: 0.9;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
 }
 .hero-line-mask {
