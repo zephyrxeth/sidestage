@@ -2095,34 +2095,9 @@
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (body) { authUser = body && body.user ? body.user : null; })
           .catch(function () { authUser = null; })
-          .then(function () { maybeInjectTestChip();
+          .then(function () { 
             if (authUser) return refreshLetters();
           });
-        function maybeInjectTestChip() {
-            /* Admin-only 1-hour test path, so the delivery chain can be
-               proven end to end. Public chips stay 6 months / 1 year.
-               Remove this block once the test has passed. */
-            if (authUser && (authUser.role === "admin" ||
-                authUser.email === "gateof21th@gmail.com")) {
-              var row = document.querySelector(".note-delivery-row");
-              if (row && !document.getElementById("testDeliverChip")) {
-                var chip = document.createElement("button");
-                chip.className = "delivery-chip";
-                chip.id = "testDeliverChip";
-                chip.type = "button";
-                chip.setAttribute("role", "radio");
-                chip.setAttribute("aria-checked", "false");
-                chip.textContent = "1 hour (test)";
-                chip.addEventListener("click", function () {
-                  deliveryChoice = { type: "test1h" };
-                  closePickers();
-                  syncDeliveryChips();
-                  clearPanelFlag();
-                });
-                row.insertBefore(chip, row.firstChild);
-              }
-            }
-        }
         function escapeHtml(s) {
           return String(s).replace(/[&<>"']/g, function (c) {
             return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -2216,7 +2191,7 @@
                 authUser = b && b.user ? b.user : null;
                 btn.disabled = false;
                 document.getElementById("loginPassword").value = "";
-                maybeInjectTestChip();
+                
                 var fn = pendingAuthFn; pendingAuthFn = null;
                 closeLoginGate();
                 refreshLetters();
