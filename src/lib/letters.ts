@@ -318,3 +318,15 @@ export async function deliverLetter(letter: LetterRow): Promise<"sent" | "failed
     return giveUp ? "failed" : "retry";
   }
 }
+
+/** Public desk data: total real letters + newest redacted metadata.
+ *  Admin/test letters excluded. Contents and recipients never leave. */
+export function publicLetters(): { count: number; latest: { created_at: string; deliver_at: string }[] } {
+  const where = `FROM letters l JOIN users u ON u.id = l.sender_id
+    WHERE u.role <> 'admin' AND l.status IN ('scheduled','processing','sent')`;
+  const count = (db.prepare(`SELECT COUNT(*) n ${where}`).get() as { n: number }).n;
+  const latest = db.prepare(
+    `SELECT l.created_at, l.deliver_at ${where} ORDER BY l.created_at DESC, l.id DESC LIMIT 13`
+  ).all() as { created_at: string; deliver_at: string }[];
+  return { count, latest };
+}
