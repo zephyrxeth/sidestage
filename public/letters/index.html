@@ -2020,7 +2020,32 @@
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (body) { authUser = body && body.user ? body.user : null; })
           .catch(function () { authUser = null; })
-          .then(function () { if (authUser) return refreshLetters(); });
+          .then(function () {
+            /* Admin-only 1-hour test path, so the delivery chain can be
+               proven end to end. Public chips stay 6 months / 1 year.
+               Remove this block once the test has passed. */
+            if (authUser && (authUser.role === "admin" ||
+                authUser.email === "gateof21th@gmail.com")) {
+              var row = document.querySelector(".note-delivery-row");
+              if (row && !document.getElementById("testDeliverChip")) {
+                var chip = document.createElement("button");
+                chip.className = "delivery-chip";
+                chip.id = "testDeliverChip";
+                chip.type = "button";
+                chip.setAttribute("role", "radio");
+                chip.setAttribute("aria-checked", "false");
+                chip.textContent = "1 hour (test)";
+                chip.addEventListener("click", function () {
+                  deliveryChoice = { type: "test1h" };
+                  closePickers();
+                  syncDeliveryChips();
+                  clearPanelFlag();
+                });
+                row.insertBefore(chip, row.firstChild);
+              }
+            }
+            if (authUser) return refreshLetters();
+          });
         function escapeHtml(s) {
           return String(s).replace(/[&<>"']/g, function (c) {
             return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -2477,6 +2502,9 @@
         /* The chosen delivery morning: today + the preset duration,
            or the morning of the custom date. */
         function chosenDeliverDate() {
+          if (deliveryChoice.type === "test1h") {
+            return new Date(Date.now() + 60 * 60 * 1000);
+          }
           if (deliveryChoice.type === "custom") {
             if (!selectedDate) return null;
             return new Date(selectedDate.getFullYear(),
@@ -2494,6 +2522,12 @@
             chip.classList.toggle("is-selected", on);
             chip.setAttribute("aria-checked", on ? "true" : "false");
           });
+          var testChip = document.getElementById("testDeliverChip");
+          if (testChip) {
+            var testOn = deliveryChoice.type === "test1h";
+            testChip.classList.toggle("is-selected", testOn);
+            testChip.setAttribute("aria-checked", testOn ? "true" : "false");
+          }
           var customOn = deliveryChoice.type === "custom";
           deliveryDateBtn.classList.toggle("is-selected", customOn);
           deliveryDateBtn.setAttribute("aria-checked", customOn ? "true" : "false");
@@ -3184,7 +3218,9 @@
             deliverAtMs: deliverAt.getTime(),
             deliveryChoice: deliveryChoice.type === "custom"
               ? { type: "custom" }
-              : { type: "preset", months: deliveryChoice.months },
+              : deliveryChoice.type === "test1h"
+                ? { type: "test1h" }
+                : { type: "preset", months: deliveryChoice.months },
             dateStr: state.dateStr
           };
           var meta = {
@@ -3478,6 +3514,9 @@
           var deliver = new Date(draft.deliverAtMs);
           if (draft.deliveryChoice && draft.deliveryChoice.type === "preset") {
             deliveryChoice = { type: "preset", months: draft.deliveryChoice.months };
+            selectedDate = null;
+          } else if (draft.deliveryChoice && draft.deliveryChoice.type === "test1h") {
+            deliveryChoice = { type: "test1h" };
             selectedDate = null;
           } else {
             deliveryChoice = { type: "custom" };
