@@ -249,10 +249,11 @@ export const LETTER_SUBJECT = "A Message from the past";
 
 export function letterEmailHtml(opts: { hasJpeg: boolean; text: string }): string {
   const middle = opts.hasJpeg
-    ? `<img src="cid:letter" alt="Your letter" style="width:100%;max-width:512px;display:block;margin:24px auto" />`
+    ? `<img src="cid:letter" alt="Your letter" style="width:100%;max-width:512px;display:block;margin:16px 0" />`
     : `<blockquote style="margin:24px 0;padding:20px 24px;background:#f5efe0;border-left:3px solid #C2071C;white-space:pre-wrap;font-size:16px;line-height:1.6">${escapeHtml(opts.text)}</blockquote>`;
-  return `<div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;padding:32px 24px;color:#1a1a1a">
-    <h1 style="font-size:28px;margin:0 0 16px">A Message from the past</h1>
+  /* Plain normal email: no heading (subject already says it),
+     default font, no display styling. */
+  return `<div>
     <p>Written in another moment, in another time, these words were meant to find their way to you.</p>
     ${middle}
     <p>Take a moment, read it slowly.</p>
