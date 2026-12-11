@@ -97,7 +97,7 @@ html:not(.is-scrolled):not(.light) body:has(.stage-hero) header > .header-pill {
 .pulse-glow { animation: pulse-glow 9s ease-in-out infinite; }
 
 /* outlined display text */
-.stroke-text { color: transparent; -webkit-text-stroke: 1.5px rgb(239 68 68 / 0.55); }
+.stroke-text { color: #C2071C; }
 
 /* iOS glass — frosted translucent panels */
 .glass { background: rgba(255,255,255,0.06); backdrop-filter: blur(20px) saturate(140%); -webkit-backdrop-filter: blur(20px) saturate(140%); border: 1px solid rgba(255,255,255,0.12); }
@@ -181,7 +181,7 @@ html.light .hover\:border-red-400\/60:hover, html.light .hover\:border-red-400\/
 html.light [class*="bg-red-500\/20"] { background-color: rgba(194,7,28,0.12) !important; }
 html.light [class*="bg-red-400\/10"] { background-color: rgba(194,7,28,0.08) !important; }
 html.light [class*="bg-red-950\/40"] { background-image: linear-gradient(to bottom right, #F3F1EE, #E4DCD6, rgba(190,142,140,0.35)) !important; }
-html.light .stroke-text { -webkit-text-stroke: 1.5px rgba(194,7,28,0.55); }
+html.light .stroke-text { color: #C2071C; }
 html.light .shine { background: linear-gradient(100deg, #C2071C 15%, #6E020C 42%, #C2071C 50%, #BE8E8C 65%); background-size: 220% auto; -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 /* badge */
@@ -767,8 +767,21 @@ html.light .cities-all > svg, html.light .cities-all:hover { color: #C2071C; }
 
 /* Display headings in Anton, like the original prototype zip.
    Body text stays Geist. */
-h1, h2 {
+h1, h2, h3 {
   font-family: Anton, Impact, "Arial Narrow", sans-serif;
   font-weight: 400;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.03em;
+}
+/* Big display text anywhere: Anton, breathing room between letters. */
+.cities-row-name,
+.cities-card-name {
+  font-family: Anton, Impact, "Arial Narrow", sans-serif !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.03em !important;
+}
+
+.cities-total {
+  font-family: Anton, Impact, "Arial Narrow", sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.03em;
 }
