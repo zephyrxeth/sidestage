@@ -25,7 +25,7 @@ export default function InterestButton({ eventId, initialCount, disabled }: { ev
       <button className="btn-ghost flex-1 sm:flex-none text-center" onClick={click} disabled={busy || state === "done"}>
         {state === "done" ? t("interest.done") : t("interest.cta")}
       </button>
-      <span className="text-sm text-muted">{count}</span>
+      {count > 20 && <span className="text-sm text-muted">{count}</span>}
       {state === "needlogin" && <a href="/login?next=interest" className="text-sm text-accent underline">{t("interest.login")}</a>}
     </span>
   );
