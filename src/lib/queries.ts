@@ -28,13 +28,17 @@ export function searchEvents(opts: {
 }): EventRow[] {
   const where: string[] = []; const params: any[] = [];
   if (opts.status) { where.push("e.status = ?"); params.push(opts.status); }
-  else { where.push("e.status IN ('verified','updated')"); }
+  else {
+    where.push("e.status IN ('verified','updated')");
+    if (!opts.from && !opts.to)
+      where.push("datetime(e.starts_at) >= datetime('now','+7 hours','start of day','-7 hours')");
+  }
   if (opts.q) { where.push("(e.title LIKE ? OR e.description LIKE ? OR EXISTS(SELECT 1 FROM event_artists ea JOIN artists a ON a.id=ea.artist_id WHERE ea.event_id=e.id AND a.name LIKE ?))"); const like = `%${opts.q}%`; params.push(like, like, like); }
   if (opts.city) { where.push("c.name = ?"); params.push(opts.city); }
   const norm = (v: string) => (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(v) && !v.endsWith("Z") ? wibLocalToUtc(v) : v);
-  if (opts.from === "now") where.push("e.starts_at >= datetime('now')");
+  if (opts.from === "now") where.push("datetime(e.starts_at) >= datetime('now','+7 hours','start of day','-7 hours')");
   else if (opts.from) { where.push("e.starts_at >= datetime(?)"); params.push(norm(opts.from)); }
-  if (opts.to === "now") where.push("e.starts_at <= datetime('now')");
+  if (opts.to === "now") where.push("datetime(e.starts_at) <= datetime('now')");
   else if (opts.to) { where.push("e.starts_at <= datetime(?)"); params.push(norm(opts.to)); }
   if (opts.genre) { where.push("EXISTS(SELECT 1 FROM event_genres eg JOIN genres g ON g.id=eg.genre_id WHERE eg.event_id=e.id AND g.name = ?)"); params.push(opts.genre); }
   if (opts.type) { where.push("e.type = ?"); params.push(opts.type); }
@@ -65,8 +69,8 @@ export function interestCount(eventId: number) {
 }
 
 export function siteStats() {
-  const events = (db.prepare("SELECT COUNT(*) n FROM events WHERE status='verified'").get() as any).n;
-  const cityCount = (db.prepare("SELECT COUNT(DISTINCT city_id) n FROM events WHERE status='verified'").get() as any).n;
+  const events = (db.prepare("SELECT COUNT(*) n FROM events WHERE status='verified' AND datetime(starts_at) >= datetime('now','+7 hours','start of day','-7 hours')").get() as any).n;
+  const cityCount = (db.prepare("SELECT COUNT(DISTINCT city_id) n FROM events WHERE status='verified' AND datetime(starts_at) >= datetime('now','+7 hours','start of day','-7 hours')").get() as any).n;
   const artists = (db.prepare("SELECT COUNT(DISTINCT artist_id) n FROM event_artists ea JOIN events e ON e.id=ea.event_id WHERE e.status='verified'").get() as any).n;
   const totalInterest = (db.prepare("SELECT COUNT(*) n FROM event_interest").get() as any).n;
   return { events, cities: cityCount, artists, totalInterest };
@@ -102,6 +106,7 @@ export function topCities(limit = 4): TopCity[] {
           ORDER BY (e2.poster_path IS NULL), e2.starts_at DESC LIMIT 1) AS slug
      FROM events e JOIN cities c ON c.id = e.city_id
      WHERE ${PUBLIC_STATUS}
+       AND datetime(e.starts_at) >= datetime('now','+7 hours','start of day','-7 hours')
      GROUP BY c.id ORDER BY count DESC, c.name ASC LIMIT ?`
   ).all(limit) as TopCity[];
 }
