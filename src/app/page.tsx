@@ -85,7 +85,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
               <p className="text-sm text-muted mt-1">{t("home.emptyBodyA")} <Link href="/request" className="text-red-400 underline">{t("home.emptyBodyLink")}</Link> {t("home.emptyBodyB")}</p>
             </div>
           ) : (
-            <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
               {events.map((e, i) => (
                 <li key={e.id} data-reveal style={{ "--reveal-delay": `${(i % 4) * 80}ms` } as React.CSSProperties}>
                   <EventCard e={e} locale={locale} />
