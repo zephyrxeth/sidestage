@@ -3,7 +3,7 @@ import { searchEvents } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
-const BASE = "https://2341s.my.id";
+const BASE = "https://sidestage.my.id";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const events = searchEvents({ limit: 200 });
