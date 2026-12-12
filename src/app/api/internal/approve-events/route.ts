@@ -1,6 +1,7 @@
 import * as crypto from "crypto";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
+import { decryptText, decryptJpeg } from "@/lib/letters";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,27 @@ export async function POST(req: Request) {
     if (b.url) db.prepare("UPDATE event_sources SET source_url=?, source_type='official' WHERE event_id=?").run(b.url, ev.id);
     else db.prepare("DELETE FROM event_sources WHERE event_id=?").run(ev.id);
     return NextResponse.json({ ok: true });
+  }
+  if (b?.action === "letters-integrity") {
+    const rows = db.prepare(
+      "SELECT l.status, u.role, u.email, p.payload_enc, p.payload_iv, p.jpeg_enc, p.jpeg_iv FROM letters l LEFT JOIN letter_payloads p ON p.letter_id=l.id JOIN users u ON u.id=l.sender_id"
+    ).all() as any[];
+    const agg: Record<string, number> = {};
+    for (const r of rows) {
+      const kind = r.role === "admin" ? "admin" : String(r.email).startsWith("letters-test-") ? "test" : "real";
+      let state = "ok";
+      if (!r.payload_enc) state = "missing_payload";
+      else {
+        try { decryptText(r.payload_enc, r.payload_iv); } catch { state = "payload_decrypt_fail"; }
+        if (state === "ok") {
+          if (!r.jpeg_enc) state = "missing_jpeg";
+          else { try { const j = decryptJpeg(r.jpeg_enc, r.jpeg_iv); if (!j || j.length < 100) state = "jpeg_too_small"; } catch { state = "jpeg_decrypt_fail"; } }
+        }
+      }
+      const k = `${kind}:${r.status}:${state}`;
+      agg[k] = (agg[k] || 0) + 1;
+    }
+    return NextResponse.json({ total: rows.length, agg });
   }
   const titles = Array.isArray(b?.titles) ? b.titles.slice(0, 20).map(String) : null;
   if (!titles) return NextResponse.json({ error: "titles array required" }, { status: 400 });
