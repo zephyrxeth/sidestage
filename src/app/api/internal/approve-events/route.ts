@@ -18,6 +18,19 @@ export async function POST(req: Request) {
   if (!keyMatches(req.headers.get("x-worker-key") || "", expected))
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const b = (await req.json().catch(() => null)) as any;
+  if (b?.action === "ig-sources") {
+    const rows = db.prepare(
+      "SELECT e.id, e.slug, e.status, s.source_url FROM events e JOIN event_sources s ON s.event_id=e.id WHERE s.source_url LIKE '%instagram.com%'"
+    ).all();
+    return NextResponse.json({ rows });
+  }
+  if (b?.action === "fix-source" && b.slug && typeof b.url === "string") {
+    const ev = db.prepare("SELECT id FROM events WHERE slug=?").get(String(b.slug)) as any;
+    if (!ev) return NextResponse.json({ error: "not found" }, { status: 404 });
+    if (b.url) db.prepare("UPDATE event_sources SET source_url=?, source_type='official' WHERE event_id=?").run(b.url, ev.id);
+    else db.prepare("DELETE FROM event_sources WHERE event_id=?").run(ev.id);
+    return NextResponse.json({ ok: true });
+  }
   const titles = Array.isArray(b?.titles) ? b.titles.slice(0, 20).map(String) : null;
   if (!titles) return NextResponse.json({ error: "titles array required" }, { status: 400 });
   const results = titles.map((title: string) => {
