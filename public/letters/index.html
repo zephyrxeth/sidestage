@@ -3969,8 +3969,8 @@
           void stage.offsetWidth; /* let the fade/slide transitions run */
           document.documentElement.classList.remove("entry-open");
           thoughtsBtn.focus({ preventScroll: true });
-          /* Logged out: the public desk still opens, with the login note over it. */
-          authReady.then(function () { if (!authUser) openLoginGate(thoughtsBtn); });
+          /* Logged out: the public desk just opens. Login is asked only
+             when a visitor taps write/archive (withAuth gates those). */
         });
         backBtn.addEventListener("click", function () {
           /* The dock is hidden while writing or inspecting, so this
