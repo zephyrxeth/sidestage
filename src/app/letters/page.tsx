@@ -37,7 +37,10 @@ export default function LettersPage() {
           pointer-events: none !important;
         }
         body:has(iframe[title="leave a mark"]) > nav { display: none !important; }
-        body:has(iframe[title="leave a mark"]) header { position: relative; z-index: 60; }
+        /* Header floats over the prototype (fixed, as in the root layout).
+           Making it relative put a solid band on top and pushed the
+           prototype down so the footer peeked into the first viewport. */
+        body:has(iframe[title="leave a mark"]) header { z-index: 60; }
         /* Language switch stays live on Letters (EN/ID); rest of nav inert. */
         body:has(iframe[title="leave a mark"]) header button[aria-label="Switch language"], body:has(iframe[title="leave a mark"]) header button[aria-label="Ganti bahasa"] {
           pointer-events: auto !important;
@@ -55,12 +58,9 @@ export default function LettersPage() {
         body:has(iframe[title="leave a mark"]) iframe[title="leave a mark"] {
           height: 100dvh !important;
         }
-        @media (min-width: 768px) {
-          /* Dock must float inside the viewport: pin prototype to screen. */
-          body:has(iframe[title="leave a mark"]) iframe[title="leave a mark"] {
-            height: calc(100dvh - 5rem) !important;
-          }
-        }
+        /* Desktop: prototype is exactly one viewport tall starting at the
+           very top, nav pill floating over it, dock inside the frame.
+           Footer sits fully below the fold, reached by native scroll. */
         /* Desktop: footer stays as unclickable decoration below the
            prototype, reached with plain native scroll (Lenis is off
            on this route). Mobile: no footer, page pinned, zero scroll. */
