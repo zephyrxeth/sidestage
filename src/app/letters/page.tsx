@@ -37,6 +37,8 @@ export default function LettersPage() {
           pointer-events: none !important;
         }
         body:has(iframe[title="leave a mark"]) > nav { display: none !important; }
+        /* Mode switch lives in the prototype dock — hide the navbar one. */
+        body:has(iframe[title="leave a mark"]) header button[aria-label^="Switch to"] { display: none !important; }
         /* Full-bleed: prototype fills the screen, nav pill floats over it.
            No padding bands — they showed as black bars when the prototype
            is in light mode while the site theme is dark. */
