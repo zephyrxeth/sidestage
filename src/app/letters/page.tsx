@@ -58,7 +58,7 @@ export default function LettersPage() {
         @media (min-width: 768px) {
           /* Dock must float inside the viewport: pin prototype to screen. */
           body:has(iframe[title="leave a mark"]) iframe[title="leave a mark"] {
-            position: fixed; inset: 0; z-index: 0;
+            height: calc(100dvh - 5rem) !important;
           }
         }
         /* Desktop: footer stays as unclickable decoration below the
