@@ -55,6 +55,12 @@ export default function LettersPage() {
         body:has(iframe[title="leave a mark"]) iframe[title="leave a mark"] {
           height: 100dvh !important;
         }
+        @media (min-width: 768px) {
+          /* Dock must float inside the viewport: pin prototype to screen. */
+          body:has(iframe[title="leave a mark"]) iframe[title="leave a mark"] {
+            position: fixed; inset: 0; z-index: 0;
+          }
+        }
         /* Desktop: footer stays as unclickable decoration below the
            prototype, reached with plain native scroll (Lenis is off
            on this route). Mobile: no footer, page pinned, zero scroll. */
