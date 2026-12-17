@@ -4357,19 +4357,22 @@
               if (m) return t.replace(s, m[1] + " surat tersegel");
               return t;
             }
+            var REV = {}; Object.keys(DICT).forEach(function(k){ REV[DICT[k]] = k; });
             function translateDoc(doc){
-              if (!langId() || !doc || !doc.body) return;
+              if (!doc || !doc.body) return;
+              var toId = langId();
               var walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
               var n; while ((n = walker.nextNode())) {
                 if (n.parentElement && /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentElement.tagName)) continue;
-                var v = trText(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v;
+                var v = toId ? trText(n.nodeValue) : (function(t){ var x=t.trim(); var m=x.match(/^(\d+) surat tersegel$/); if(m) return t.replace(x, m[1]+" letters sealed"); return REV[x] ? t.replace(x, REV[x]) : t; })(n.nodeValue);
+                if (v !== n.nodeValue) n.nodeValue = v;
               }
               doc.querySelectorAll("[placeholder]").forEach(function(el){
-                if (DICT[el.placeholder]) el.placeholder = DICT[el.placeholder];
+                var pv = toId ? DICT[el.placeholder] : REV[el.placeholder]; if (pv) el.placeholder = pv;
               });
               doc.querySelectorAll("[aria-label],[title]").forEach(function(el){
                 ["aria-label","title"].forEach(function(a){
-                  var v = el.getAttribute(a); if (v && DICT[v.trim()]) el.setAttribute(a, DICT[v.trim()]);
+                  var v = el.getAttribute(a); var nv = v && (toId ? DICT[v.trim()] : REV[v.trim()]); if (nv) el.setAttribute(a, nv);
                 });
               });
             }
