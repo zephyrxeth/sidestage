@@ -37,6 +37,11 @@ export default function LettersPage() {
           pointer-events: none !important;
         }
         body:has(iframe[title="leave a mark"]) > nav { display: none !important; }
+        /* Language switch stays live on Letters (EN/ID); rest of nav inert. */
+        body:has(iframe[title="leave a mark"]) header button[aria-label="Switch language"] {
+          pointer-events: auto !important;
+          cursor: pointer;
+        }
         /* Mode switch lives in the prototype dock — hide the navbar one. */
         body:has(iframe[title="leave a mark"]) header button[aria-label^="Switch to"] { display: none !important; }
         /* Full-bleed: prototype fills the screen, nav pill floats over it.
