@@ -37,8 +37,9 @@ export default function LettersPage() {
           pointer-events: none !important;
         }
         body:has(iframe[title="leave a mark"]) > nav { display: none !important; }
+        body:has(iframe[title="leave a mark"]) header { position: relative; z-index: 60; }
         /* Language switch stays live on Letters (EN/ID); rest of nav inert. */
-        body:has(iframe[title="leave a mark"]) header button[aria-label="Switch language"] {
+        body:has(iframe[title="leave a mark"]) header button[aria-label="Switch language"], body:has(iframe[title="leave a mark"]) header button[aria-label="Ganti bahasa"] {
           pointer-events: auto !important;
           cursor: pointer;
         }
