@@ -101,7 +101,7 @@ export default function LettersPage() {
             // Letters EN/ID: translate prototype UI when ss_lang=id.
             var DICT = {
               "START":"MULAI","Leave a Letter":"Tinggalkan Surat","DISCARD":"BUANG",
-              "Deliver at":"Kirim pada","6 months":"6 bulan","1 year":"1 tahun",
+              "Deliver at":"Kirim pada","1 month":"1 bulan","6 months":"6 bulan","1 year":"1 tahun",
               "3 years":"3 tahun","5 years":"5 tahun","Custom date":"Tanggal sendiri",
               "Letter":"Surat","Font":"Font","Preview delivery":"Pratinjau kiriman",
               "Archive":"Arsip","ARCHIVE":"ARSIP","Close":"Tutup","Back to writing":"Balik nulis",

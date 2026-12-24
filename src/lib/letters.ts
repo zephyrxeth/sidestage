@@ -75,6 +75,29 @@ function cleanEmail(v: unknown): string {
   return e;
 }
 
+// Shortest standard wait is 6 months. A one-time grant (users.one_month_grant,
+// set by ops for a specific account) allows a single ~1-month letter instead;
+// using it consumes the grant, so the option disappears after one letter.
+const DAY_MS = 86400_000;
+const STANDARD_MIN_MS = 150 * DAY_MS; // safely below the 6-month preset
+const ONE_MONTH_MIN_MS = 20 * DAY_MS;
+const ONE_MONTH_MAX_MS = 45 * DAY_MS;
+
+/** True when this delivery wait needs the one-time 1-month grant. Throws for waits no option offers. */
+function needsOneMonthGrant(deliverAtISO: string): boolean {
+  const wait = new Date(deliverAtISO).getTime() - Date.now();
+  if (wait >= STANDARD_MIN_MS) return false;
+  if (wait < ONE_MONTH_MIN_MS || wait > ONE_MONTH_MAX_MS)
+    throw new LetterError("That wait isn't offered — the shortest is 6 months");
+  return true;
+}
+
+/** Atomically spend the grant; false when the account doesn't hold one. Call inside tx(). */
+function consumeOneMonthGrant(userId: number): boolean {
+  return db.prepare("UPDATE users SET one_month_grant = 0 WHERE id = ? AND one_month_grant = 1")
+    .run(userId).changes === 1;
+}
+
 function cleanDeliverAt(v: unknown): string {
   const d = new Date(String(v ?? ""));
   if (!v || Number.isNaN(d.getTime())) throw new LetterError("Invalid delivery date");
@@ -150,16 +173,19 @@ export function createLetter(
   const jpeg = input.jpegBase64 ? cleanJpeg(input.jpegBase64) : null;
   const senderDisplay = input.anonymous === true ? null : sender.display_name;
 
+  const shortWait = needsOneMonthGrant(deliverAt);
   const id = crypto.randomUUID();
   const p = encryptText(JSON.stringify(payload));
   const j = jpeg ? encryptJpeg(jpeg) : null;
   const ts = now();
   tx(() => {
+    if (shortWait && !consumeOneMonthGrant(sender.id))
+      throw new LetterError("That wait isn't offered — the shortest is 6 months");
     db.prepare(`INSERT INTO letters (id, sender_id, recipient_email, sender_display, status, deliver_at, created_at, updated_at)
                 VALUES (?, ?, ?, ?, 'scheduled', ?, ?, ?)`).run(id, sender.id, recipient, senderDisplay, deliverAt, ts, ts);
     db.prepare("INSERT INTO letter_payloads (letter_id, payload_enc, payload_iv, jpeg_enc, jpeg_iv) VALUES (?, ?, ?, ?, ?)")
       .run(id, p.enc, p.iv, j?.enc ?? null, j?.iv ?? null);
-    audit(id, `user:${sender.id}`, "created");
+    audit(id, `user:${sender.id}`, shortWait ? "created_one_month_grant" : "created");
   });
   return { id, status: "scheduled", deliverAt };
 }
@@ -180,10 +206,12 @@ export function updateLetter(
 
   const sets: string[] = [];
   const args: unknown[] = [];
+  let newDeliverAt: string | null = null;
   if (input.recipientEmail !== undefined) { sets.push("recipient_email = ?"); args.push(cleanEmail(input.recipientEmail)); }
   if (input.deliverAtISO !== undefined) {
+    newDeliverAt = cleanDeliverAt(input.deliverAtISO);
     sets.push("deliver_at = ?", "next_attempt_at = NULL");
-    args.push(cleanDeliverAt(input.deliverAtISO));
+    args.push(newDeliverAt);
   }
   if (input.anonymous !== undefined) { sets.push("sender_display = ?"); args.push(input.anonymous === true ? null : sender.display_name); }
   const payload = input.payload !== undefined ? encryptText(JSON.stringify(cleanPayload(input.payload))) : null;
@@ -192,11 +220,16 @@ export function updateLetter(
     : null;
 
   return tx(() => {
-    const cur = db.prepare("SELECT status, version FROM letters WHERE id = ? AND sender_id = ?").get(id, sender.id) as
-      { status: string; version: number } | undefined;
+    const cur = db.prepare("SELECT status, version, deliver_at, created_at FROM letters WHERE id = ? AND sender_id = ?").get(id, sender.id) as
+      { status: string; version: number; deliver_at: string; created_at: string } | undefined;
     if (!cur) throw new LetterError("Not found", 404);
     if (cur.status !== "scheduled") throw new LetterError("This letter can no longer be changed", 409);
     if (cur.version !== version) throw new LetterError("This letter was changed elsewhere. Reload and try again.", 409);
+    if (newDeliverAt) {
+      const alreadyShort = new Date(cur.deliver_at).getTime() - new Date(cur.created_at).getTime() < STANDARD_MIN_MS;
+      if (!alreadyShort && needsOneMonthGrant(newDeliverAt) && !consumeOneMonthGrant(sender.id))
+        throw new LetterError("That wait isn't offered — the shortest is 6 months");
+    }
 
     const r = db.prepare(`UPDATE letters SET ${[...sets, "version = version + 1", "updated_at = ?"].join(", ")}
                           WHERE id = ? AND sender_id = ? AND status = 'scheduled' AND version = ?`)

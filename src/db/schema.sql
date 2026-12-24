@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash TEXT NOT NULL,          -- scrypt: salt:hash hex
   role TEXT NOT NULL DEFAULT 'scout',   -- scout | admin
   pseudonym_ok INTEGER NOT NULL DEFAULT 1,
+  one_month_grant INTEGER NOT NULL DEFAULT 0,  -- one-time 1-month letter option
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 

@@ -705,6 +705,7 @@
       /* 3 years / 5 years / Custom date: visible but switched off
          for now (only 6 months and 1 year can be picked). */
       .delivery-chip:disabled { opacity: 0.38; cursor: not-allowed; }
+      .delivery-chip[hidden] { display: none; }
       .delivery-chip:focus-visible { outline: 2px solid var(--nav-focus); outline-offset: 2px; }
       .delivery-chip.is-selected,
       .delivery-chip[aria-expanded="true"] {
@@ -1578,6 +1579,7 @@
       <div class="note-delivery">
         <span class="note-delivery-label" id="deliveryLabel">Deliver at</span>
         <div class="note-delivery-row" role="radiogroup" aria-labelledby="deliveryLabel">
+          <button class="delivery-chip" type="button" role="radio" aria-checked="false" data-months="1" id="oneMonthChip" hidden>1 month</button>
           <button class="delivery-chip" type="button" role="radio" aria-checked="false" data-months="6">6 months</button>
           <button class="delivery-chip is-selected" type="button" role="radio" aria-checked="true" data-months="12">1 year</button>
           <button class="delivery-chip" type="button" role="radio" aria-checked="false" data-months="36" disabled>3 years</button>
@@ -2222,11 +2224,25 @@
             return true;
           }).catch(function () { return false; });
         }
+        /* One-time 1-month option: the chip exists only while the
+           signed-in account holds the grant. Sealing a 1-month
+           letter spends it server-side and the chip disappears. */
+        function syncOneMonthChip() {
+          var chip = document.getElementById("oneMonthChip");
+          if (!chip) return;
+          var show = !!(authUser && authUser.one_month_grant);
+          chip.hidden = !show;
+          if (!show && deliveryChoice.type === "preset" && deliveryChoice.months === 1) {
+            deliveryChoice = { type: "preset", months: 12 };
+            syncDeliveryChips();
+          }
+        }
         var authReady = fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" })
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (body) { authUser = body && body.user ? body.user : null; })
           .catch(function () { authUser = null; })
-          .then(function () { 
+          .then(function () {
+            syncOneMonthChip();
             if (authUser) return refreshLetters();
           });
         function escapeHtml(s) {
@@ -2320,6 +2336,7 @@
               .then(function (r) { return r.ok ? r.json() : null; })
               .then(function (b) {
                 authUser = b && b.user ? b.user : null;
+                syncOneMonthChip();
                 btn.disabled = false;
                 document.getElementById("loginPassword").value = "";
                 
@@ -2362,6 +2379,11 @@
               if (res.status !== 201) {
                 throw new Error(res.status === 401 ? "log in again"
                   : (res.data && res.data.error) || "couldn't save");
+              }
+              if (d.deliveryChoice && d.deliveryChoice.type === "preset" &&
+                  d.deliveryChoice.months === 1 && authUser) {
+                authUser.one_month_grant = 0; /* spent server-side */
+                syncOneMonthChip();
               }
               item.draft = null; /* sealed forever: contents destroyed */
               pendingSeals.splice(pendingSeals.indexOf(item), 1);

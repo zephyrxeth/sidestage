@@ -51,15 +51,24 @@ export function migrate() {
   const schema = fs.readFileSync(path.join(process.cwd(), "src", "db", "schema.sql"), "utf8");
   if (!isLocal) {
     try { db.exec(schema); } catch (e: any) { if (!String(e?.message).includes("already exists")) throw e; }
-    return;
+  } else {
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      db.exec(schema);
+      db.exec("COMMIT");
+    } catch (e) {
+      db.exec("ROLLBACK");
+      throw e;
+    }
   }
-  db.exec("BEGIN IMMEDIATE");
-  try {
-    db.exec(schema);
-    db.exec("COMMIT");
-  } catch (e) {
-    db.exec("ROLLBACK");
-    throw e;
+  // Columns added after launch: CREATE TABLE IF NOT EXISTS never alters an
+  // existing table, so add them here and ignore "duplicate column".
+  for (const alter of [
+    "ALTER TABLE users ADD COLUMN one_month_grant INTEGER NOT NULL DEFAULT 0",
+  ]) {
+    try { db.exec(alter); } catch (e: any) {
+      if (!/duplicate column|already exists/i.test(String(e?.message))) throw e;
+    }
   }
 }
 migrate();
