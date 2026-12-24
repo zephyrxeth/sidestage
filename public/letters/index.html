@@ -68,7 +68,11 @@
       }
       :root {
         /* WRITE editor: letter on the left, control panel on the right. */
-        --editor-w: min(62rem, calc(100% - 2rem));
+        /* 100vw, not 100%: a % inside a custom property resolves
+           against the property it lands in, so in the prompt's
+           `top` calc the editor width silently became a share of
+           the viewport HEIGHT and the prompt slid onto the paper. */
+        --editor-w: min(62rem, calc(100vw - 2rem));
         --panel-w: 21rem;
         --editor-gap: 1.5rem;
         /* The editor sheet always keeps the paper's exact 147:190.5
