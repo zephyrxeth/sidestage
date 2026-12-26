@@ -121,19 +121,28 @@ function consumeGrantDate(userId: number, grantDate: string): boolean {
  * (standard wait, no grant needed). Throws for waits no option offers.
  * Consumption itself happens inside the caller's transaction.
  */
-function shortWaitMode(userId: number, deliverAtISO: string): "grant-date" | "one-month" | null {
+function shortWaitMode(userId: number, deliverAtISO: string): "grant-date" | "one-month" | "custom-date" | null {
   const wait = new Date(deliverAtISO).getTime() - Date.now();
   if (wait >= STANDARD_MIN_MS) return null;
   const grantDate = heldGrantDate(userId);
   if (grantDate && grantDateMatches(grantDate, deliverAtISO)) return "grant-date";
+  if (heldCustomGrant(userId)) return "custom-date";
   if (needsOneMonthGrant(deliverAtISO)) return "one-month";
   return null;
 }
-function spendShortWait(userId: number, mode: "grant-date" | "one-month" | null): boolean {
+function spendShortWait(userId: number, mode: "grant-date" | "one-month" | "custom-date" | null): boolean {
   if (!mode) return true;
   if (mode === "one-month") return consumeOneMonthGrant(userId);
+  if (mode === "custom-date")
+    return db.prepare("UPDATE users SET custom_date_grant = 0 WHERE id = ? AND custom_date_grant = 1")
+      .run(userId).changes === 1;
   const grantDate = heldGrantDate(userId);
   return !!grantDate && consumeGrantDate(userId, grantDate);
+}
+function heldCustomGrant(userId: number): boolean {
+  const r = db.prepare("SELECT custom_date_grant FROM users WHERE id = ?").get(userId) as
+    { custom_date_grant: number } | undefined;
+  return r?.custom_date_grant === 1;
 }
 
 function cleanDeliverAt(v: unknown): string {
@@ -203,7 +212,7 @@ export function lettersCreatedToday(senderId: number): number {
 
 export function createLetter(
   sender: SessionUser,
-  input: { recipientEmail: unknown; deliverAtISO: unknown; anonymous: unknown; payload: unknown; jpegBase64?: unknown },
+  input: { recipientEmail: unknown; deliverAtISO: unknown; anonymous: unknown; payload: unknown; jpegBase64?: unknown; customDate?: unknown },
 ): { id: string; status: string; deliverAt: string } {
   const recipient = cleanEmail(input.recipientEmail);
   const deliverAt = cleanDeliverAt(input.deliverAtISO);
@@ -211,7 +220,9 @@ export function createLetter(
   const jpeg = input.jpegBase64 ? cleanJpeg(input.jpegBase64) : null;
   const senderDisplay = input.anonymous === true ? null : sender.display_name;
 
-  const shortWait = shortWaitMode(sender.id, deliverAt);
+  const shortWait = input.customDate === true
+    ? (heldCustomGrant(sender.id) ? "custom-date" as const : (() => { throw new LetterError("Custom dates aren't switched on for this account"); })())
+    : shortWaitMode(sender.id, deliverAt);
   const id = crypto.randomUUID();
   const p = encryptText(JSON.stringify(payload));
   const j = jpeg ? encryptJpeg(jpeg) : null;

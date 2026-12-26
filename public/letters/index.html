@@ -2242,6 +2242,17 @@
               syncDeliveryChips();
             }
           }
+          /* Custom-date grant: the Custom date chip unlocks for
+             exactly one letter, then locks again. */
+          var customBtn = document.getElementById("deliveryDateBtn");
+          if (customBtn) {
+            var customShow = !!(authUser && authUser.custom_date_grant);
+            customBtn.disabled = !customShow;
+            if (!customShow && deliveryChoice.type === "custom") {
+              deliveryChoice = { type: "preset", months: 12 };
+              syncDeliveryChips();
+            }
+          }
           /* Exact-date grant: one chip for one specific morning. */
           var gChip = document.getElementById("grantDateChip");
           if (gChip) {
@@ -2393,6 +2404,7 @@
             recipientEmail: d.email,
             deliverAt: new Date(d.deliverAtMs).toISOString(),
             anonymous: true,
+            customDate: !!(d.deliveryChoice && d.deliveryChoice.type === "custom"),
             payload: { text: d.pageTexts.join(""), template: String(d.template), font: String(d.font) }
           };
           renderLetterJpeg(d)
@@ -2411,6 +2423,10 @@
               if (d.deliveryChoice && d.deliveryChoice.type === "grantdate" && authUser) {
                 authUser.grant_deliver_date = null; /* spent server-side */
                 authUser.one_month_grant = 0;
+                syncOneMonthChip();
+              }
+              if (d.deliveryChoice && d.deliveryChoice.type === "custom" && authUser) {
+                authUser.custom_date_grant = 0; /* spent server-side */
                 syncOneMonthChip();
               }
               item.draft = null; /* sealed forever: contents destroyed */

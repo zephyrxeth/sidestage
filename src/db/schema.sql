@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS users (
   pseudonym_ok INTEGER NOT NULL DEFAULT 1,
   one_month_grant INTEGER NOT NULL DEFAULT 0,  -- one-time 1-month letter option
   grant_deliver_date TEXT,                     -- one-time letter for this exact date (YYYY-MM-DD)
+  custom_date_grant INTEGER NOT NULL DEFAULT 0, -- one-time custom delivery date
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 

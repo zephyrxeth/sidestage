@@ -20,6 +20,7 @@ export async function POST(req: Request) {
       anonymous: b.anonymous,
       payload: b.payload,
       jpegBase64: b.jpegBase64,
+      customDate: b.customDate,
     });
     return NextResponse.json(out, { status: 201 });
   } catch (e) { return letterApiError(e); }

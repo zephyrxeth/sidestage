@@ -66,6 +66,7 @@ export function migrate() {
   for (const alter of [
     "ALTER TABLE users ADD COLUMN one_month_grant INTEGER NOT NULL DEFAULT 0",
     "ALTER TABLE users ADD COLUMN grant_deliver_date TEXT",
+    "ALTER TABLE users ADD COLUMN custom_date_grant INTEGER NOT NULL DEFAULT 0",
   ]) {
     try { db.exec(alter); } catch (e: any) {
       if (!/duplicate column|already exists/i.test(String(e?.message))) throw e;
