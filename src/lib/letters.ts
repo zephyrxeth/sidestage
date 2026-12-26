@@ -98,6 +98,44 @@ function consumeOneMonthGrant(userId: number): boolean {
     .run(userId).changes === 1;
 }
 
+// Exact-date variant: ops can grant one letter landing on a specific
+// morning (users.grant_deliver_date, YYYY-MM-DD in WIB). Using it clears
+// the grant; the chip disappears after that one letter.
+function heldGrantDate(userId: number): string | null {
+  const r = db.prepare("SELECT grant_deliver_date FROM users WHERE id = ?").get(userId) as
+    { grant_deliver_date: string | null } | undefined;
+  return r?.grant_deliver_date ?? null;
+}
+function grantDateMatches(grantDate: string, deliverAtISO: string): boolean {
+  const start = new Date(`${grantDate}T00:00:00+07:00`).getTime();
+  const t = new Date(deliverAtISO).getTime();
+  return t >= start && t < start + DAY_MS;
+}
+function consumeGrantDate(userId: number, grantDate: string): boolean {
+  return db.prepare("UPDATE users SET grant_deliver_date = NULL, one_month_grant = 0 WHERE id = ? AND grant_deliver_date = ?")
+    .run(userId, grantDate).changes === 1;
+}
+
+/**
+ * Decide how a short wait is paid for: 'grant-date' | 'one-month' | null
+ * (standard wait, no grant needed). Throws for waits no option offers.
+ * Consumption itself happens inside the caller's transaction.
+ */
+function shortWaitMode(userId: number, deliverAtISO: string): "grant-date" | "one-month" | null {
+  const wait = new Date(deliverAtISO).getTime() - Date.now();
+  if (wait >= STANDARD_MIN_MS) return null;
+  const grantDate = heldGrantDate(userId);
+  if (grantDate && grantDateMatches(grantDate, deliverAtISO)) return "grant-date";
+  if (needsOneMonthGrant(deliverAtISO)) return "one-month";
+  return null;
+}
+function spendShortWait(userId: number, mode: "grant-date" | "one-month" | null): boolean {
+  if (!mode) return true;
+  if (mode === "one-month") return consumeOneMonthGrant(userId);
+  const grantDate = heldGrantDate(userId);
+  return !!grantDate && consumeGrantDate(userId, grantDate);
+}
+
 function cleanDeliverAt(v: unknown): string {
   const d = new Date(String(v ?? ""));
   if (!v || Number.isNaN(d.getTime())) throw new LetterError("Invalid delivery date");
@@ -173,19 +211,19 @@ export function createLetter(
   const jpeg = input.jpegBase64 ? cleanJpeg(input.jpegBase64) : null;
   const senderDisplay = input.anonymous === true ? null : sender.display_name;
 
-  const shortWait = needsOneMonthGrant(deliverAt);
+  const shortWait = shortWaitMode(sender.id, deliverAt);
   const id = crypto.randomUUID();
   const p = encryptText(JSON.stringify(payload));
   const j = jpeg ? encryptJpeg(jpeg) : null;
   const ts = now();
   tx(() => {
-    if (shortWait && !consumeOneMonthGrant(sender.id))
+    if (!spendShortWait(sender.id, shortWait))
       throw new LetterError("That wait isn't offered — the shortest is 6 months");
     db.prepare(`INSERT INTO letters (id, sender_id, recipient_email, sender_display, status, deliver_at, created_at, updated_at)
                 VALUES (?, ?, ?, ?, 'scheduled', ?, ?, ?)`).run(id, sender.id, recipient, senderDisplay, deliverAt, ts, ts);
     db.prepare("INSERT INTO letter_payloads (letter_id, payload_enc, payload_iv, jpeg_enc, jpeg_iv) VALUES (?, ?, ?, ?, ?)")
       .run(id, p.enc, p.iv, j?.enc ?? null, j?.iv ?? null);
-    audit(id, `user:${sender.id}`, shortWait ? "created_one_month_grant" : "created");
+    audit(id, `user:${sender.id}`, shortWait ? `created_${shortWait}_grant` : "created");
   });
   return { id, status: "scheduled", deliverAt };
 }
@@ -227,7 +265,7 @@ export function updateLetter(
     if (cur.version !== version) throw new LetterError("This letter was changed elsewhere. Reload and try again.", 409);
     if (newDeliverAt) {
       const alreadyShort = new Date(cur.deliver_at).getTime() - new Date(cur.created_at).getTime() < STANDARD_MIN_MS;
-      if (!alreadyShort && needsOneMonthGrant(newDeliverAt) && !consumeOneMonthGrant(sender.id))
+      if (!alreadyShort && !spendShortWait(sender.id, shortWaitMode(sender.id, newDeliverAt)))
         throw new LetterError("That wait isn't offered — the shortest is 6 months");
     }
 

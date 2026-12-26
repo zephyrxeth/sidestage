@@ -1584,6 +1584,7 @@
         <span class="note-delivery-label" id="deliveryLabel">Deliver at</span>
         <div class="note-delivery-row" role="radiogroup" aria-labelledby="deliveryLabel">
           <button class="delivery-chip" type="button" role="radio" aria-checked="false" data-months="1" id="oneMonthChip" hidden>1 month</button>
+          <button class="delivery-chip" type="button" role="radio" aria-checked="false" id="grantDateChip" hidden></button>
           <button class="delivery-chip" type="button" role="radio" aria-checked="false" data-months="6">6 months</button>
           <button class="delivery-chip is-selected" type="button" role="radio" aria-checked="true" data-months="12">1 year</button>
           <button class="delivery-chip" type="button" role="radio" aria-checked="false" data-months="36" disabled>3 years</button>
@@ -2233,12 +2234,30 @@
            letter spends it server-side and the chip disappears. */
         function syncOneMonthChip() {
           var chip = document.getElementById("oneMonthChip");
-          if (!chip) return;
-          var show = !!(authUser && authUser.one_month_grant);
-          chip.hidden = !show;
-          if (!show && deliveryChoice.type === "preset" && deliveryChoice.months === 1) {
-            deliveryChoice = { type: "preset", months: 12 };
-            syncDeliveryChips();
+          if (chip) {
+            var show = !!(authUser && authUser.one_month_grant);
+            chip.hidden = !show;
+            if (!show && deliveryChoice.type === "preset" && deliveryChoice.months === 1) {
+              deliveryChoice = { type: "preset", months: 12 };
+              syncDeliveryChips();
+            }
+          }
+          /* Exact-date grant: one chip for one specific morning. */
+          var gChip = document.getElementById("grantDateChip");
+          if (gChip) {
+            var gDate = authUser && authUser.grant_deliver_date;
+            gChip.hidden = !gDate;
+            if (gDate) {
+              var parts = gDate.split("-");
+              var d = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+              var idLang = /(?:^|; )ss_lang=id(?:;|$)/.test(document.cookie);
+              gChip.textContent = d.toLocaleDateString(idLang ? "id-ID" : "en-GB",
+                { day: "numeric", month: "short", year: "numeric" });
+              gChip.setAttribute("data-grant-date", gDate);
+            } else if (deliveryChoice.type === "grantdate") {
+              deliveryChoice = { type: "preset", months: 12 };
+              syncDeliveryChips();
+            }
           }
         }
         var authReady = fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" })
@@ -2387,6 +2406,11 @@
               if (d.deliveryChoice && d.deliveryChoice.type === "preset" &&
                   d.deliveryChoice.months === 1 && authUser) {
                 authUser.one_month_grant = 0; /* spent server-side */
+                syncOneMonthChip();
+              }
+              if (d.deliveryChoice && d.deliveryChoice.type === "grantdate" && authUser) {
+                authUser.grant_deliver_date = null; /* spent server-side */
+                authUser.one_month_grant = 0;
                 syncOneMonthChip();
               }
               item.draft = null; /* sealed forever: contents destroyed */
@@ -2791,6 +2815,10 @@
             return new Date(selectedDate.getFullYear(),
               selectedDate.getMonth(), selectedDate.getDate(), 9, 0, 0, 0);
           }
+          if (deliveryChoice.type === "grantdate") {
+            var gp = deliveryChoice.date.split("-");
+            return new Date(+gp[0], +gp[1] - 1, +gp[2], 9, 0, 0, 0);
+          }
           var d = todayMidnight();
           d.setMonth(d.getMonth() + deliveryChoice.months);
           d.setHours(9, 0, 0, 0);
@@ -2809,6 +2837,12 @@
             testChip.classList.toggle("is-selected", testOn);
             testChip.setAttribute("aria-checked", testOn ? "true" : "false");
           }
+          var gChip = document.getElementById("grantDateChip");
+          if (gChip) {
+            var gOn = deliveryChoice.type === "grantdate";
+            gChip.classList.toggle("is-selected", gOn);
+            gChip.setAttribute("aria-checked", gOn ? "true" : "false");
+          }
           var customOn = deliveryChoice.type === "custom";
           deliveryDateBtn.classList.toggle("is-selected", customOn);
           deliveryDateBtn.setAttribute("aria-checked", customOn ? "true" : "false");
@@ -2822,6 +2856,17 @@
           selectedDate = null;
           syncDeliveryChips();
           renderCalendar();
+        }
+        var grantDateChipEl = document.getElementById("grantDateChip");
+        if (grantDateChipEl) {
+          grantDateChipEl.addEventListener("click", function () {
+            var gd = grantDateChipEl.getAttribute("data-grant-date");
+            if (!gd) return;
+            deliveryChoice = { type: "grantdate", date: gd };
+            closePickers();
+            syncDeliveryChips();
+            clearPanelFlag();
+          });
         }
         presetChips.forEach(function (chip) {
           chip.addEventListener("click", function () {
@@ -3497,7 +3542,9 @@
             font: selectedFont,
             email: emailInput.value.trim(),
             deliverAtMs: deliverAt.getTime(),
-            deliveryChoice: deliveryChoice.type === "custom"
+            deliveryChoice: deliveryChoice.type === "grantdate"
+              ? { type: "grantdate", date: deliveryChoice.date }
+              : deliveryChoice.type === "custom"
               ? { type: "custom" }
               : deliveryChoice.type === "test1h"
                 ? { type: "test1h" }
@@ -3795,6 +3842,9 @@
           var deliver = new Date(draft.deliverAtMs);
           if (draft.deliveryChoice && draft.deliveryChoice.type === "preset") {
             deliveryChoice = { type: "preset", months: draft.deliveryChoice.months };
+            selectedDate = null;
+          } else if (draft.deliveryChoice && draft.deliveryChoice.type === "grantdate") {
+            deliveryChoice = { type: "grantdate", date: draft.deliveryChoice.date };
             selectedDate = null;
           } else if (draft.deliveryChoice && draft.deliveryChoice.type === "test1h") {
             deliveryChoice = { type: "test1h" };
