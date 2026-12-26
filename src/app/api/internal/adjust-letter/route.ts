@@ -94,5 +94,28 @@ export async function POST(req: Request) {
     return NextResponse.json({ letter: after });
   }
 
+  if (action === "clone") {
+    const recipient = typeof b.recipientEmail === "string" ? b.recipientEmail.trim() : "";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient))
+      return NextResponse.json({ error: "recipientEmail required" }, { status: 400 });
+    const src = db.prepare("SELECT sender_id, sender_display, deliver_at, created_at FROM letters WHERE id = ?").get(id) as
+      { sender_id: number; sender_display: string | null; deliver_at: string; created_at: string };
+    const payload = db.prepare("SELECT payload_enc, payload_iv, jpeg_enc, jpeg_iv FROM letter_payloads WHERE letter_id = ?").get(id) as
+      { payload_enc: string; payload_iv: string; jpeg_enc: string | null; jpeg_iv: string | null } | undefined;
+    if (!payload) return NextResponse.json({ error: "payload missing" }, { status: 404 });
+    const newId = crypto.randomUUID();
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      db.prepare(`INSERT INTO letters (id, sender_id, recipient_email, sender_display, status, deliver_at, created_at, updated_at)
+                  VALUES (?, ?, ?, ?, 'scheduled', ?, ?, ?)`)
+        .run(newId, src.sender_id, recipient, src.sender_display, src.deliver_at, src.created_at, ts);
+      db.prepare("INSERT INTO letter_payloads (letter_id, payload_enc, payload_iv, jpeg_enc, jpeg_iv) VALUES (?, ?, ?, ?, ?)")
+        .run(newId, payload.payload_enc, payload.payload_iv, payload.jpeg_enc, payload.jpeg_iv);
+      db.prepare("INSERT INTO letter_audit (letter_id, actor, action, at) VALUES (?, 'worker', 'cloned_ops', ?)").run(newId, ts);
+      db.exec("COMMIT");
+    } catch (e) { db.exec("ROLLBACK"); throw e; }
+    return NextResponse.json({ cloned: newId, deliver_at: src.deliver_at, created_at: src.created_at });
+  }
+
   return NextResponse.json({ error: "Unknown action" }, { status: 400 });
 }
