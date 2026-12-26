@@ -61,7 +61,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
       {/* ── agenda: poster grid ── */}
       <div className="px-4 py-8 space-y-5 max-w-[1440px] mx-auto">
         <div data-reveal className="flex items-center justify-between flex-wrap gap-3">
-          <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight">
+          <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight leading-[1.08]">
             ON THE <span className="stroke-text">RADAR</span>
           </h2>
           <FilterForm className="flex gap-2 flex-wrap">
@@ -98,10 +98,10 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
 
       {/* ── cara kerja ── */}
       <div className="px-4 py-10 max-w-[1440px] mx-auto">
-        <h2 data-reveal className="text-3xl sm:text-5xl font-black uppercase tracking-tight">
+        <h2 data-reveal className="text-3xl sm:text-5xl font-black uppercase tracking-tight leading-[1.08]">
           {t("home.whyA")} <span className="stroke-text">{t("home.whyB")}</span>
         </h2>
-        <p data-reveal style={{ "--reveal-delay": "90ms" } as React.CSSProperties} className="text-sm text-muted mb-6 mt-2">{t("home.whyPara")}</p>
+        <p data-reveal style={{ "--reveal-delay": "90ms" } as React.CSSProperties} className="text-sm text-muted mb-8 mt-3 leading-relaxed">{t("home.whyPara")}</p>
         <ol className="grid sm:grid-cols-3 gap-3">
           {[
             { n: "01", t: t("home.step1Title"), d: t("home.step1Body") },
@@ -110,15 +110,15 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
           ].map((s, i) => (
             <li key={s.n} data-reveal style={{ "--reveal-delay": `${i * 100}ms` } as React.CSSProperties} className="group card p-5">
               <p className="text-red-400 font-black text-3xl">{s.n}</p>
-              <p className="font-bold mt-2 uppercase tracking-wide text-sm">{s.t}</p>
-              <p className="text-sm text-muted mt-1.5 leading-relaxed">{s.d}</p>
+              <p className="font-bold mt-3 uppercase tracking-wide text-sm leading-snug">{s.t}</p>
+              <p className="text-sm text-muted mt-2 leading-relaxed">{s.d}</p>
             </li>
           ))}
         </ol>
 
         {/* ── trust: our promise ── */}
-        <h3 data-reveal className="mt-12 text-3xl sm:text-5xl font-black uppercase tracking-tight">{t("trust.promiseTitle")}</h3>
-        <p data-reveal style={{ "--reveal-delay": "90ms" } as React.CSSProperties} className="text-sm text-muted mb-6 mt-2">{t("trust.promiseSub")}</p>
+        <h3 data-reveal className="mt-14 text-3xl sm:text-5xl font-black uppercase tracking-tight leading-[1.08]">{t("trust.promiseTitle")}</h3>
+        <p data-reveal style={{ "--reveal-delay": "90ms" } as React.CSSProperties} className="text-sm text-muted mb-8 mt-3 leading-relaxed">{t("trust.promiseSub")}</p>
         <ol className="grid sm:grid-cols-3 gap-3">
           {[
             { n: "01", t: t("trust.sourcesTitle"), d: t("trust.sourcesBody") },
@@ -127,8 +127,8 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
           ].map((s, i) => (
             <li key={s.n} data-reveal style={{ "--reveal-delay": `${i * 100}ms` } as React.CSSProperties} className="group card p-5">
               <p className="text-red-400 font-black text-3xl">{s.n}</p>
-              <p className="font-bold mt-2 uppercase tracking-wide text-sm">{s.t}</p>
-              <p className="text-sm text-muted mt-1.5 leading-relaxed">{s.d}</p>
+              <p className="font-bold mt-3 uppercase tracking-wide text-sm leading-snug">{s.t}</p>
+              <p className="text-sm text-muted mt-2 leading-relaxed">{s.d}</p>
             </li>
           ))}
         </ol>
