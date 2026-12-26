@@ -107,7 +107,7 @@ function heldGrantDate(userId: number): string | null {
   return r?.grant_deliver_date ?? null;
 }
 function grantDateMatches(grantDate: string, deliverAtISO: string): boolean {
-  const start = new Date(`${grantDate}T00:00:00+07:00`).getTime();
+  const start = new Date(`${grantDate.slice(0, 10)}T00:00:00+07:00`).getTime();
   const t = new Date(deliverAtISO).getTime();
   return t >= start && t < start + DAY_MS;
 }

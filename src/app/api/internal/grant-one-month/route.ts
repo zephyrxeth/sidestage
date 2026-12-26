@@ -27,9 +27,9 @@ export async function POST(req: Request) {
   const email = typeof b?.email === "string" ? b.email.trim() : "";
   if (!email) return NextResponse.json({ error: "email required" }, { status: 400 });
   const date = typeof b?.date === "string" ? b.date.trim() : "";
-  if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date))
-    return NextResponse.json({ error: "date must be YYYY-MM-DD" }, { status: 400 });
-  if (date && new Date(`${date}T09:00:00+07:00`).getTime() <= Date.now())
+  if (date && !/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(date))
+    return NextResponse.json({ error: "date must be YYYY-MM-DD or YYYY-MM-DDTHH:MM" }, { status: 400 });
+  if (date && new Date(`${date.slice(0, 10)}T${date.slice(11) || "09:00"}:00+07:00`).getTime() <= Date.now())
     return NextResponse.json({ error: "date must be in the future" }, { status: 400 });
 
   const custom = b?.custom === true;

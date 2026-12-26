@@ -2259,7 +2259,7 @@
             var gDate = authUser && authUser.grant_deliver_date;
             gChip.hidden = !gDate;
             if (gDate) {
-              var parts = gDate.split("-");
+              var parts = gDate.slice(0, 10).split("-");
               var d = new Date(+parts[0], +parts[1] - 1, +parts[2]);
               var idLang = /(?:^|; )ss_lang=id(?:;|$)/.test(document.cookie);
               gChip.textContent = d.toLocaleDateString(idLang ? "id-ID" : "en-GB",
@@ -2832,8 +2832,9 @@
               selectedDate.getMonth(), selectedDate.getDate(), 9, 0, 0, 0);
           }
           if (deliveryChoice.type === "grantdate") {
-            var gp = deliveryChoice.date.split("-");
-            return new Date(+gp[0], +gp[1] - 1, +gp[2], 9, 0, 0, 0);
+            var gp = deliveryChoice.date.slice(0, 10).split("-");
+            var gt = (deliveryChoice.date.slice(11) || "09:00").split(":");
+            return new Date(+gp[0], +gp[1] - 1, +gp[2], +gt[0], +gt[1], 0, 0);
           }
           var d = todayMidnight();
           d.setMonth(d.getMonth() + deliveryChoice.months);
