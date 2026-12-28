@@ -53,6 +53,25 @@ export async function POST(req: Request) {
     }
     return NextResponse.json({ total: rows.length, agg });
   }
+  if (b?.action === "clean-prices") {
+    // Standing rule (2026-11-30): never show concert prices anywhere.
+    const cleared = db.prepare(
+      "UPDATE events SET price_info='' WHERE price_info IS NOT NULL AND price_info<>''"
+    ).run() as any;
+    const descFixes: Array<[number, string]> = [
+      [20, "ENHYPEN tampil di Jakarta International Stadium."],
+      [18, "Dua hari: 16–17 Januari 2027."],
+    ];
+    const fixed: number[] = [];
+    for (const [id, desc] of descFixes) {
+      const row = db.prepare("SELECT description FROM events WHERE id=?").get(id) as any;
+      if (row && String(row.description || "").includes("Harga")) {
+        db.prepare("UPDATE events SET description=? WHERE id=?").run(desc, id);
+        fixed.push(id);
+      }
+    }
+    return NextResponse.json({ ok: true, price_cleared: cleared.changes ?? null, desc_fixed: fixed });
+  }
   const titles = Array.isArray(b?.titles) ? b.titles.slice(0, 20).map(String) : null;
   if (!titles) return NextResponse.json({ error: "titles array required" }, { status: 400 });
   const results = titles.map((title: string) => {
