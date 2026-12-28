@@ -792,3 +792,45 @@ h1, h2, h3 {
   font-weight: 900;
   letter-spacing: -0.01em;
 }
+
+/* Grain gradient (ref: sujin.tech/prompts/gradients "Grain", 2026-12-28):
+   SideStage palette only — near-black field, deep red glow dissolving
+   through coarse film grain. Fixed layers, never block clicks.
+   /letters stands alone (no SideStage dressing) so it is excluded. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(194, 7, 28, 0.28), rgba(110, 2, 12, 0.12) 45%, transparent 70%),
+    radial-gradient(100% 60% at 50% 115%, rgba(194, 7, 28, 0.20), transparent 65%);
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.09;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+html.light body::before {
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(194, 7, 28, 0.14), rgba(190, 142, 140, 0.10) 45%, transparent 70%),
+    radial-gradient(100% 60% at 50% 115%, rgba(194, 7, 28, 0.10), transparent 65%);
+}
+html.light body::after { opacity: 0.05; }
+body:has(iframe[src="/letters/index.html"])::before,
+body:has(iframe[src="/letters/index.html"])::after { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  body::after { animation: ss-grain-shift 0.9s steps(4) infinite; }
+  @keyframes ss-grain-shift {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(-2%, 1%); }
+    50% { transform: translate(1%, -2%); }
+    75% { transform: translate(-1%, -1%); }
+    100% { transform: translate(0, 0); }
+  }
+}
